@@ -16,11 +16,11 @@ Sem essas chaves, `npm run dev` continua no arquivo local: o Vite grava `data/du
 
 ## O que está no ar
 
-O site publicado é [https://tiagolicoski.github.io/Telas_Uteis/](https://tiagolicoski.github.io/Telas_Uteis/). Ele pede e-mail e senha. No celular, a outra conta usa esse mesmo endereço no navegador.
+O site publicado é [https://tiagolicoski.github.io/duo-finn/](https://tiagolicoski.github.io/duo-finn/). Ele pede e-mail e senha. No celular, a outra conta usa esse mesmo endereço no navegador. O endereço antigo, `https://tiagolicoski.github.io/Telas_Uteis/`, fica só para redirecionar a quem ainda tiver o link velho.
 
 O banco é o projeto Supabase **duo-finn**, em `https://vqpgukezhmyqibjlkbpb.supabase.co` (o endereço é o Project ID mais `.supabase.co`). Abrir essa URL no navegador devolve `requested path is invalid`: ela é a API, não o site.
 
-Neste computador, as mesmas duas variáveis ficam em `duo-finn/.env.local`, que o git ignora. O `npm run dev` precisa ser reiniciado depois de criar ou mudar esse arquivo.
+Neste computador, as mesmas duas variáveis ficam em `.env.local` na raiz do repositório, que o git ignora. O `npm run dev` precisa ser reiniciado depois de criar ou mudar esse arquivo.
 
 ## Melhorar sem mudar o site no ar
 
@@ -33,10 +33,10 @@ Existem duas branches:
 
 O dia a dia é na **Homologação**. A `main` só recebe a melhoria quando ela já foi vista neste computador.
 
-**1. Entre na branch de trabalho** (na pasta do repositório, um nível acima de `duo-finn`):
+**1. Entre na branch de trabalho** (na pasta raiz do repositório):
 
 ```bash
-cd c:\Users\admin\Desktop\Estudos\Telas_Uteis
+cd c:\Users\admin\Desktop\Estudos\duo-finn
 git switch Homologação
 git pull
 git merge main
@@ -47,7 +47,6 @@ O `git merge main` traz para a Homologação o que já está publicado, para a m
 **2. Faça a mudança e olhe neste computador:**
 
 ```bash
-cd duo-finn
 npm run dev
 ```
 
@@ -56,7 +55,7 @@ Abra http://localhost:5173/ e confira a tela. Esse endereço usa o mesmo banco d
 **3. Guarde na Homologação:**
 
 ```bash
-cd c:\Users\admin\Desktop\Estudos\Telas_Uteis
+cd c:\Users\admin\Desktop\Estudos\duo-finn
 git add .
 git commit -m "descreva a melhoria"
 git push
@@ -74,11 +73,11 @@ git push
 git switch Homologação
 ```
 
-O push da `main` dispara o workflow **Publicar Duo Finn**. Em cerca de um minuto o site em https://tiagolicoski.github.io/Telas_Uteis/ passa a ter a melhoria. O último comando volta para a Homologação, pronta para a próxima mudança.
+O push da `main` dispara o workflow **Publicar Duo Finn**. Em cerca de um minuto o site em https://tiagolicoski.github.io/duo-finn/ passa a ter a melhoria. O último comando volta para a Homologação, pronta para a próxima mudança.
 
 ## Publicar de graça
 
-O workflow [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) gera o site a cada push na `main` e também pode ser disparado em **Actions → Publicar Duo Finn → Run workflow**. O repositório precisa estar **público**. No plano gratuito, um repositório privado não tem GitHub Pages; o botão Upgrade não entra nesse fluxo.
+O workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) gera o site a cada push na `main` e também pode ser disparado em **Actions → Publicar Duo Finn → Run workflow**. O repositório precisa estar **público**. No plano gratuito, um repositório privado não tem GitHub Pages; o botão Upgrade não entra nesse fluxo.
 
 1. Crie um projeto no plano Free do Supabase. Deixe marcados **Enable Data API** e **Automatically expose new tables**. A senha do banco não é a senha de entrar no site.
 2. Cole [`supabase/planilhas.sql`](supabase/planilhas.sql) no SQL Editor e rode. A regra do banco só devolve a linha do usuário logado.
@@ -101,7 +100,7 @@ where email = 'email-da-conta-2';
 
 A publishable key vai no site de propósito. Quem impede uma pessoa de ler a planilha da outra é a regra do banco.
 
-O `.gitignore` usa `/data/` para ignorar só a planilha local `duo-finn/data/`. A pasta `src/data` precisa estar no git. Uma regra `data/` sem a barra inicial também esconde `src/data`, e o build do Pages quebra com `Cannot find module '../data/types'`.
+O `.gitignore` usa `/data/` para ignorar só a planilha local `data/`. A pasta `src/data` precisa estar no git. Uma regra `data/` sem a barra inicial também esconde `src/data`, e o build do Pages quebra com `Cannot find module '../data/types'`.
 
 ## Pré-requisito
 
@@ -114,7 +113,7 @@ O `.gitignore` usa `/data/` para ignorar só a planilha local `duo-finn/data/`. 
 **2. Entre na pasta do projeto** (ajuste o caminho se a sua for diferente):
 
 ```bash
-cd c:\Users\admin\Desktop\Estudos\Telas_Uteis\duo-finn
+cd c:\Users\admin\Desktop\Estudos\duo-finn
 ```
 
 **3. Instale as dependências** (só na primeira vez, ou depois de clonar/atualizar):
