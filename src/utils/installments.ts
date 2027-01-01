@@ -2,6 +2,39 @@ import { monthKeyToLabel } from '../data/sheetTemplate'
 import type { InstallmentPurchase } from '../data/types'
 import { currentMonthKey } from './overviewFromSheet'
 
+export const PRESET_INSTALLMENT_CARDS = ['Bradesco', 'MercadoPago', 'Nubank']
+
+export function normalizeInstallmentCards(
+  raw: unknown,
+  purchases: Pick<InstallmentPurchase, 'cardLabel'>[] = [],
+  hidden: unknown = [],
+): string[] {
+  const blocked = new Set(
+    (Array.isArray(hidden) ? hidden : [])
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  )
+  const names = new Set<string>()
+  const source = [
+    ...(Array.isArray(raw) ? raw : PRESET_INSTALLMENT_CARDS),
+    ...purchases.map((purchase) => purchase.cardLabel),
+  ]
+  for (const item of source) {
+    if (typeof item !== 'string') continue
+    const name = item.trim()
+    if (name && !blocked.has(name)) names.add(name)
+  }
+  return [...names].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
+
+export function addInstallmentCard(cards: string[], label: string): string[] {
+  const name = label.trim()
+  if (!name) return cards
+  if (cards.some((card) => card === name)) return cards
+  return [...cards, name].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
+
 export type InstallmentSlot = {
   purchaseId: string
   label: string

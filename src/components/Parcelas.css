@@ -42,7 +42,8 @@
 
 .parcelas-form input,
 .parcelas-form select,
-.parcelas-form .month-grid-trigger {
+.parcelas-form .month-grid-trigger,
+.parcelas-form .parcelas-card-trigger {
   width: 100%;
   min-width: 0;
   font: inherit;
@@ -55,6 +56,63 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
   background: var(--bg-elevated);
+}
+
+.parcelas-card-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.parcelas-card-panel {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+.parcelas-card-panel > button,
+.parcelas-card-option > button:first-child {
+  width: 100%;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+}
+
+.parcelas-card-panel > button:hover,
+.parcelas-card-option > button:first-child:hover {
+  background: var(--surface-muted);
+}
+
+.parcelas-card-panel > button.is-selected,
+.parcelas-card-option > button.is-selected {
+  background: var(--accent);
+  color: #fff;
+}
+
+.parcelas-card-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.parcelas-card-remove {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
 }
 
 .parcelas-field-help {

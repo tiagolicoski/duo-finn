@@ -215,6 +215,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     state.removedBlocks,
     state.hiddenRestoreIds,
     state.installmentPurchases,
+    state.installmentCards,
+    state.hiddenInstallmentCards,
     state.theme,
     state.nav,
     state.profile,

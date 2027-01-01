@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { ChevronDown } from 'lucide-react'
 import { useFinance } from '../context/FinanceContext'
 import type { InstallmentPurchase } from '../data/types'
 import { monthKeyToLabel } from '../data/sheetTemplate'
@@ -11,6 +13,7 @@ import {
   shiftMonthKey,
   splitPurchase,
   summarizeInstallments,
+  normalizeInstallmentCards,
 } from '../utils/installments'
 import {
   formatMoneyField,
@@ -43,8 +46,134 @@ const emptyDraft = (startKey: string) => ({
 type ListFilter = 'open' | 'paid' | 'all'
 type ListSort = 'remaining' | 'start'
 
-const PRESET_CARDS = ['Bradesco', 'MercadoPago', 'Nubank']
-const OTHER_CARD = '__outro__'
+function CardPicker({
+  value,
+  cards,
+  custom,
+  onChange,
+  onCustom,
+  onRemove,
+}: {
+  value: string
+  cards: string[]
+  custom: boolean
+  onChange: (label: string) => void
+  onCustom: () => void
+  onRemove: (label: string) => void
+}) {
+  const anchorRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [box, setBox] = useState<{ top: number; left: number; width: number } | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function place() {
+      const anchor = anchorRef.current?.getBoundingClientRect()
+      if (!anchor) return
+      setBox({ top: anchor.bottom + 8, left: anchor.left, width: Math.max(anchor.width, 196) })
+    }
+    place()
+    function onPointer(event: MouseEvent) {
+      const target = event.target as Node
+      if (anchorRef.current?.contains(target) || panelRef.current?.contains(target)) return
+      setOpen(false)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const shown = custom ? 'Outro cartão' : value || 'Escolher cartão'
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        className="parcelas-card-trigger"
+        aria-label="Cartão"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>{shown}</span>
+        <ChevronDown size={14} strokeWidth={1.75} />
+      </button>
+      {open && box
+        ? createPortal(
+            <div
+              ref={panelRef}
+              className="parcelas-card-panel"
+              style={{ top: box.top, left: box.left, width: box.width }}
+              role="listbox"
+              aria-label="Cartões"
+            >
+              <button
+                type="button"
+                role="option"
+                aria-selected={!custom && !value}
+                className={!custom && !value ? 'is-selected' : undefined}
+                onClick={() => {
+                  onChange('')
+                  setOpen(false)
+                }}
+              >
+                Escolher cartão
+              </button>
+              {cards.map((name) => (
+                <div key={name} className="parcelas-card-option">
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={!custom && value === name}
+                    className={!custom && value === name ? 'is-selected' : undefined}
+                    onClick={() => {
+                      onChange(name)
+                      setOpen(false)
+                    }}
+                  >
+                    {name}
+                  </button>
+                  <button
+                    type="button"
+                    className="parcelas-card-remove"
+                    aria-label={`Remover ${name}`}
+                    onClick={() => onRemove(name)}
+                  >
+                    Remover
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                role="option"
+                aria-selected={custom}
+                className={custom ? 'is-selected' : undefined}
+                onClick={() => {
+                  onCustom()
+                  setOpen(false)
+                }}
+              >
+                Outro cartão
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
+  )
+}
 
 function draftProblems(draft: ReturnType<typeof emptyDraft>): string[] {
   const problems: string[] = []
@@ -88,6 +217,7 @@ export function Parcelas() {
   const [filter, setFilter] = useState<ListFilter>('open')
   const [sort, setSort] = useState<ListSort>('remaining')
   const [customCard, setCustomCard] = useState(false)
+  const [removeCard, setRemoveCard] = useState<string | null>(null)
   const editing = purchases.find((item) => item.id === draft.id)
   const removeTarget = purchases.find((item) => item.id === removeId)
   const agenda = agendaByMonth(purchases)
@@ -96,14 +226,9 @@ export function Parcelas() {
   const preview = splitPreview(draft.purchaseAmount, draft.count, draft.startKey)
   const summary = summarizeInstallments(purchases, { kind: 'month', key: todayKey })
   const currentMonthTotal = agenda.find((month) => month.key === todayKey)?.total ?? 0
-  const cardNames = useMemo(() => {
-    const names = new Set<string>(PRESET_CARDS)
-    for (const purchase of purchases) {
-      const name = purchase.cardLabel.trim()
-      if (name) names.add(name)
-    }
-    return [...names].sort((a, b) => a.localeCompare(b, 'pt-BR'))
-  }, [purchases])
+  const cardNames =
+    state.installmentCards ??
+    normalizeInstallmentCards(undefined, purchases, state.hiddenInstallmentCards)
 
   const visiblePurchases = useMemo(() => {
     const ranked = purchases.map((purchase) => ({
@@ -259,30 +384,24 @@ export function Parcelas() {
             onChange={(startKey) => setDraft({ ...draft, startKey })}
           />
         </div>
-        <label>
-          Cartão
-          <select
-            value={customCard ? OTHER_CARD : draft.cardLabel}
-            onChange={(event) => {
-              const value = event.target.value
-              if (value === OTHER_CARD) {
-                setCustomCard(true)
-                setDraft({ ...draft, cardLabel: '' })
-              } else {
-                setCustomCard(false)
-                setDraft({ ...draft, cardLabel: value })
-              }
+        <div className="parcelas-field">
+          <span>Cartão</span>
+          <CardPicker
+            value={draft.cardLabel}
+            cards={cardNames}
+            custom={customCard}
+            onChange={(cardLabel) => {
+              setCustomCard(false)
+              setDraft({ ...draft, cardLabel })
               setFormError(null)
             }}
-          >
-            <option value="">Escolher cartão</option>
-            {cardNames.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-            <option value={OTHER_CARD}>Outro cartão</option>
-          </select>
+            onCustom={() => {
+              setCustomCard(true)
+              setDraft({ ...draft, cardLabel: '' })
+              setFormError(null)
+            }}
+            onRemove={(label) => setRemoveCard(label)}
+          />
           {customCard ? (
             <input
               value={draft.cardLabel}
@@ -293,7 +412,7 @@ export function Parcelas() {
               }}
             />
           ) : null}
-        </label>
+        </div>
         <div className="parcelas-form-actions">
           <span className="parcelas-actions-label" aria-hidden="true">
             Ação
@@ -522,6 +641,23 @@ export function Parcelas() {
             setCustomCard(false)
           }
           setRemoveId(null)
+        }}
+      />
+      <ConfirmDialog
+        open={removeCard != null}
+        title="Remover cartão"
+        message={`Remover "${removeCard ?? 'este cartão'}" da lista? As compras já lançadas continuam com esse nome.`}
+        confirmLabel="Remover"
+        danger
+        onCancel={() => setRemoveCard(null)}
+        onConfirm={() => {
+          if (!removeCard) return
+          dispatch({ type: 'REMOVE_INSTALLMENT_CARD', label: removeCard })
+          if (draft.cardLabel === removeCard) {
+            setDraft({ ...draft, cardLabel: '' })
+            setCustomCard(false)
+          }
+          setRemoveCard(null)
         }}
       />
     </section>

@@ -137,6 +137,10 @@ export interface FinanceData {
   hiddenRestoreIds: string[]
   /** Compras parceladas. A agenda é calculada; a fatura do cartão continua digitada. */
   installmentPurchases: InstallmentPurchase[]
+  /** Nomes de cartão disponíveis na tela Parcelas. */
+  installmentCards: string[]
+  /** Cartões tirados da lista. As compras já lançadas continuam com o nome. */
+  hiddenInstallmentCards: string[]
 }
 
 export interface UiState {

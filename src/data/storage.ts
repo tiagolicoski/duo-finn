@@ -1,6 +1,7 @@
 import { initialState } from './initialState'
 import { migrateMonthSheet } from './migrateSheet'
 import type { AppState, FinanceData, MonthSheet, NavId, UiState } from './types'
+import { normalizeInstallmentCards } from '../utils/installments'
 
 const REMOVED_NAV: NavId[] = ['cards', 'home', 'reserve', 'income', 'bills']
 
@@ -29,6 +30,8 @@ const financeKeys: (keyof FinanceData)[] = [
   'removedBlocks',
   'hiddenRestoreIds',
   'installmentPurchases',
+  'installmentCards',
+  'hiddenInstallmentCards',
 ]
 
 export function loadState(userId?: string | null): AppState {
@@ -58,6 +61,14 @@ export function stateFromPayload(
   if (finance.sheetMonths?.length) {
     finance.sheetMonths = finance.sheetMonths.map((m) => migrateMonthSheet(m as MonthSheet))
   }
+  finance.hiddenInstallmentCards = Array.isArray(parsed.hiddenInstallmentCards)
+    ? parsed.hiddenInstallmentCards.filter((item): item is string => typeof item === 'string')
+    : []
+  finance.installmentCards = normalizeInstallmentCards(
+    parsed.installmentCards,
+    finance.installmentPurchases ?? [],
+    finance.hiddenInstallmentCards,
+  )
   return {
     ...initialState,
     ...finance,

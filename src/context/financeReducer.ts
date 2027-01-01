@@ -19,7 +19,7 @@ import {
   monthKeyToLabel,
 } from '../data/sheetTemplate'
 import { newId } from '../utils/format'
-import { splitPurchase } from '../utils/installments'
+import { addInstallmentCard, splitPurchase } from '../utils/installments'
 import {
   blockShowsInBills,
   categoryExistsInAnyMonth,
@@ -130,6 +130,7 @@ export type FinanceAction =
       purchase: import('../data/types').InstallmentPurchase
     }
   | { type: 'REMOVE_INSTALLMENT'; id: string }
+  | { type: 'REMOVE_INSTALLMENT_CARD'; label: string }
   | { type: 'UPDATE_SHEET_CATEGORY_TITLE'; monthKey: string; categoryId: string; title: string }
 
 const BUDGET_PRESETS: Record<string, string> = {
@@ -429,6 +430,10 @@ export function financeReducer(state: AppState, action: FinanceAction): AppState
         installmentPurchases: exists
           ? list.map((item) => (item.id === purchase.id ? purchase : item))
           : [...list, purchase],
+        installmentCards: addInstallmentCard(state.installmentCards ?? [], purchase.cardLabel),
+        hiddenInstallmentCards: (state.hiddenInstallmentCards ?? []).filter(
+          (card) => card !== purchase.cardLabel.trim(),
+        ),
       }
     }
     case 'REMOVE_INSTALLMENT':
@@ -438,6 +443,18 @@ export function financeReducer(state: AppState, action: FinanceAction): AppState
           (item) => item.id !== action.id,
         ),
       }
+    case 'REMOVE_INSTALLMENT_CARD': {
+      const label = action.label.trim()
+      if (!label) return state
+      return {
+        ...state,
+        installmentCards: (state.installmentCards ?? []).filter((card) => card !== label),
+        hiddenInstallmentCards: [
+          ...(state.hiddenInstallmentCards ?? []).filter((card) => card !== label),
+          label,
+        ],
+      }
+    }
     case 'UPDATE_SHEET_CATEGORY_TITLE':
       return mapMonth(state, action.monthKey, (m) => ({
         ...m,
