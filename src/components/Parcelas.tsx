@@ -8,6 +8,7 @@ import { currentMonthKey } from '../utils/overviewFromSheet'
 import {
   agendaByMonth,
   installmentProgress,
+  monthKeyToDate,
   purchaseSlots,
   purchaseTotal,
   shiftMonthKey,
@@ -350,14 +351,19 @@ export function Parcelas() {
   const removeTarget = purchases.find((item) => item.id === removeId)
   const agenda = agendaByMonth(purchases)
   const todayKey = currentMonthKey()
+  const monthKey = state.activeSheetMonthKey
   const amountRef = useRef<HTMLInputElement>(null)
   const editAmountRef = useRef<HTMLInputElement>(null)
   const preview = splitPreview(draft.purchaseAmount, draft.count, draft.startKey)
   const editPreview = editDraft
     ? splitPreview(editDraft.purchaseAmount, editDraft.count, editDraft.startKey)
     : null
-  const summary = summarizeInstallments(purchases, { kind: 'month', key: todayKey })
-  const currentMonthTotal = agenda.find((month) => month.key === todayKey)?.total ?? 0
+  const summary = summarizeInstallments(
+    purchases,
+    { kind: 'month', key: monthKey },
+    monthKeyToDate(monthKey),
+  )
+  const selectedMonthTotal = agenda.find((month) => month.key === monthKey)?.total ?? 0
   const cardNames =
     state.installmentCards ??
     normalizeInstallmentCards(undefined, purchases, state.hiddenInstallmentCards)
@@ -482,8 +488,10 @@ export function Parcelas() {
           <p>
             Digite o valor total da compra. O app divide pela quantidade e a última parcela fica
             com os centavos que sobram. O valor do cartão na planilha continua digitado à mão.
-            Estas parcelas não entram no saldo, nas contas a pagar nem no caixa do mês. O mês
-            atual ainda conta em Falta pagar. O mês do topo não filtra esta tela.
+            Estas parcelas não entram no saldo, nas contas a pagar nem no caixa do mês. O resumo
+            segue o mês do topo: falta pagar, compras em aberto e neste mês contam a partir desse
+            mês, e o mês escolhido ainda entra em Falta pagar. A lista e a agenda mostram todas as
+            compras.
           </p>
         </div>
       </header>
@@ -620,7 +628,7 @@ export function Parcelas() {
             </div>
             <div>
               <span>Neste mês</span>
-              <strong>{formatBRL(currentMonthTotal)}</strong>
+              <strong>{formatBRL(selectedMonthTotal)}</strong>
             </div>
           </div>
           {summary.byCard.length > 0 ? (

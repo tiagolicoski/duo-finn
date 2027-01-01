@@ -59,6 +59,11 @@ export function shiftMonthKey(key: string, delta: number): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
+export function monthKeyToDate(key: string): Date {
+  const [year, month] = key.split('-').map((part) => parseInt(part, 10))
+  return new Date(year, (month || 1) - 1, 1)
+}
+
 export function purchaseTotal(purchase: InstallmentPurchase): number {
   const count = Math.min(48, Math.max(1, Math.round(purchase.count)))
   if (purchase.purchaseAmount != null && Number.isFinite(purchase.purchaseAmount)) {

@@ -203,7 +203,7 @@ Esse é o mesmo número do **Saldo previsto** e o saldo com que o caixa termina,
 
 ## Parcelas
 
-Cadastro à parte da planilha. O campo pede o **valor total** da compra. O app divide pela quantidade; a última parcela fica com os centavos que sobram. O valor cheio do cartão continua o que está digitado no bloco. Parcelas não entram no saldo, nas contas a pagar nem no caixa do mês. O mês do topo não filtra esta tela.
+Cadastro à parte da planilha. O campo pede o **valor total** da compra. O app divide pela quantidade; a última parcela fica com os centavos que sobram. O valor cheio do cartão continua o que está digitado no bloco. Parcelas não entram no saldo, nas contas a pagar nem no caixa do mês. O resumo segue o mês do topo. A lista e a agenda continuam mostrando todas as compras.
 
 Cada compra guarda:
 
@@ -215,11 +215,11 @@ Cada compra guarda:
 
 Com valor e quantidade válidos, o formulário mostra a prévia: `Nx de R$ …`, o mês da última parcela e, se a última for diferente, o valor dela. Se **Adicionar** ou **Salvar** não gravar, a tela diz o motivo: falta o nome, falta o valor, valor zero ou quantidade fora de 1 a 48. **Editar** abre os mesmos campos na própria linha da compra. O formulário de cima fica só para incluir.
 
-No topo da lista há o resumo: falta pagar geral, compras em aberto, quanto cai neste mês e o recorte por cartão. **Ver agenda** leva à agenda mês a mês, que continua abaixo da lista.
+No topo da lista há o resumo do mês escolhido no topo: falta pagar a partir desse mês, compras em aberto nesse mês, quanto cai nesse mês e o recorte por cartão. O mês escolhido ainda entra em **Falta pagar**. **Ver agenda** leva à agenda mês a mês, que continua abaixo da lista.
 
 A lista mostra a primeira e a última parcela. Se a última tiver valor diferente, aparecem os dois valores. O progresso **já passaram / faltam** permanece. Compras em aberto vêm primeiro; as quitadas ficam no fim, com o rótulo **Quitada**. O filtro começa em **Em aberto**. **Quitadas** e **Todas** escondem ou mostram o outro grupo sem apagar nada. A ordem padrão é **Maior falta primeiro**: a compra em aberto com mais valor ainda a pagar aparece antes. **Menor falta primeiro** faz o contrário. **Primeira parcela** ordena pelo mês em que a compra começa, da mais antiga para a mais recente. **Termina primeiro** ordena pelo mês da última parcela. **Nome** ordena de A a Z. **Cartão** agrupa pelo nome do cartão; compra sem cartão fica no fim do grupo. Em empate, vale o nome. Em todas as ordens, as compras em aberto ficam antes das quitadas.
 
-A agenda é calculada da primeira parcela até a última. Ela mostra meses que a planilha ainda não tem. O mês atual ainda conta em **Falta pagar**. Quando a última parcela fica para trás, a compra permanece na lista com **Falta pagar R$ 0,00** e os meses anteriores ficam mais claros. Nada é arquivado nem apagado sozinho. **Excluir** tira a compra e as parcelas; a planilha não muda.
+A agenda é calculada da primeira parcela até a última. Ela mostra meses que a planilha ainda não tem. No resumo, o mês escolhido no topo ainda conta em **Falta pagar**. Na lista, o mês atual do calendário ainda conta em **Falta pagar**. Quando a última parcela fica para trás, a compra permanece na lista com **Falta pagar R$ 0,00** e os meses anteriores ficam mais claros. Nada é arquivado nem apagado sozinho. **Excluir** tira a compra e as parcelas; a planilha não muda.
 
 Conta nova abre essa tela vazia.
 
