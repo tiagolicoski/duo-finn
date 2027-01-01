@@ -218,12 +218,18 @@ export function Parcelas() {
   const [sort, setSort] = useState<ListSort>('remaining')
   const [customCard, setCustomCard] = useState(false)
   const [removeCard, setRemoveCard] = useState<string | null>(null)
-  const editing = purchases.find((item) => item.id === draft.id)
+  const [editDraft, setEditDraft] = useState<ReturnType<typeof emptyDraft> | null>(null)
+  const [editCustomCard, setEditCustomCard] = useState(false)
+  const [editError, setEditError] = useState<string | null>(null)
   const removeTarget = purchases.find((item) => item.id === removeId)
   const agenda = agendaByMonth(purchases)
   const todayKey = currentMonthKey()
   const amountRef = useRef<HTMLInputElement>(null)
+  const editAmountRef = useRef<HTMLInputElement>(null)
   const preview = splitPreview(draft.purchaseAmount, draft.count, draft.startKey)
+  const editPreview = editDraft
+    ? splitPreview(editDraft.purchaseAmount, editDraft.count, editDraft.startKey)
+    : null
   const summary = summarizeInstallments(purchases, { kind: 'month', key: todayKey })
   const currentMonthTotal = agenda.find((month) => month.key === todayKey)?.total ?? 0
   const cardNames =
@@ -295,9 +301,22 @@ export function Parcelas() {
     setFormError(null)
   }
 
+  function onEditAmount(event: ChangeEvent<HTMLInputElement>) {
+    if (!editDraft) return
+    const input = event.target
+    const caret = input.selectionStart ?? input.value.length
+    const next = formatPurchaseTyping(input.value)
+    const pos = purchaseTypingCaret(input.value, caret, next)
+    setEditDraft({ ...editDraft, purchaseAmount: next })
+    setEditError(null)
+    requestAnimationFrame(() => {
+      editAmountRef.current?.setSelectionRange(pos, pos)
+    })
+  }
+
   function editPurchase(purchase: InstallmentPurchase) {
     const cardLabel = purchase.cardLabel.trim()
-    setDraft({
+    setEditDraft({
       id: purchase.id,
       label: purchase.label,
       purchaseAmount: moneyField(purchaseTotal(purchase)),
@@ -305,8 +324,34 @@ export function Parcelas() {
       startKey: purchase.startKey,
       cardLabel,
     })
-    setCustomCard(Boolean(cardLabel) && !cardNames.includes(cardLabel))
-    setFormError(null)
+    setEditCustomCard(Boolean(cardLabel) && !cardNames.includes(cardLabel))
+    setEditError(null)
+  }
+
+  function cancelEdit() {
+    setEditDraft(null)
+    setEditCustomCard(false)
+    setEditError(null)
+  }
+
+  function saveEdit() {
+    if (!editDraft) return
+    const problems = draftProblems(editDraft)
+    if (problems.length > 0) {
+      setEditError(problems.join(' '))
+      return
+    }
+    const purchase: InstallmentPurchase = {
+      id: editDraft.id,
+      label: editDraft.label,
+      purchaseAmount: parseAmount(editDraft.purchaseAmount),
+      installmentAmount: 0,
+      count: Number(editDraft.count),
+      startKey: editDraft.startKey,
+      cardLabel: editDraft.cardLabel,
+    }
+    dispatch({ type: 'SAVE_INSTALLMENT', purchase })
+    cancelEdit()
   }
 
   function scrollToAgenda() {
@@ -418,21 +463,8 @@ export function Parcelas() {
             Ação
           </span>
           <div className="parcelas-form-actions-row">
-            {editing ? (
-              <button
-                type="button"
-                className="parcelas-btn"
-                onClick={() => {
-                  setDraft(emptyDraft(draft.startKey))
-                  setCustomCard(false)
-                  setFormError(null)
-                }}
-              >
-                Cancelar
-              </button>
-            ) : null}
             <button type="submit" className="parcelas-btn primary">
-              {editing ? 'Salvar' : 'Adicionar'}
+              Adicionar
             </button>
           </div>
         </div>
@@ -508,7 +540,10 @@ export function Parcelas() {
                     type="button"
                     className={filter === id ? 'active' : undefined}
                     aria-pressed={filter === id}
-                    onClick={() => setFilter(id)}
+                    onClick={() => {
+                      setFilter(id)
+                      cancelEdit()
+                    }}
                   >
                     {label}
                   </button>
@@ -540,6 +575,128 @@ export function Parcelas() {
               const last = slots[slots.length - 1]
               const paid = progress.remainingAmount <= 0
               const lastDiffers = Boolean(first && last && first.amount !== last.amount)
+              if (editDraft?.id === purchase.id) {
+                return (
+                  <li key={purchase.id} className="is-editing">
+                    <form
+                      className="parcelas-edit"
+                      onSubmit={(event) => {
+                        event.preventDefault()
+                        saveEdit()
+                      }}
+                    >
+                      <label>
+                        Compra
+                        <input
+                          value={editDraft.label}
+                          placeholder="Ex.: sofá da sala"
+                          onChange={(event) => {
+                            setEditDraft({ ...editDraft, label: event.target.value })
+                            setEditError(null)
+                          }}
+                        />
+                      </label>
+                      <label>
+                        Valor da compra
+                        <input
+                          ref={editAmountRef}
+                          inputMode="decimal"
+                          placeholder="0,00"
+                          value={editDraft.purchaseAmount}
+                          onChange={onEditAmount}
+                          onBlur={(event) => {
+                            const raw = event.target.value.trim()
+                            const amount = parseAmount(raw)
+                            setEditDraft((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    purchaseAmount: !raw ? '' : amount > 0 ? formatMoneyField(amount) : '0,00',
+                                  }
+                                : current,
+                            )
+                          }}
+                        />
+                      </label>
+                      <label>
+                        Quantidade
+                        <input
+                          inputMode="numeric"
+                          placeholder="3"
+                          value={editDraft.count}
+                          onChange={(event) => {
+                            setEditDraft({ ...editDraft, count: event.target.value })
+                            setEditError(null)
+                          }}
+                        />
+                      </label>
+                      <div className="parcelas-field">
+                        <label htmlFor="parcelas-primeira-edicao">Primeira parcela</label>
+                        <MonthGridPicker
+                          id="parcelas-primeira-edicao"
+                          ariaLabel="Primeira parcela"
+                          value={editDraft.startKey}
+                          onChange={(startKey) => setEditDraft({ ...editDraft, startKey })}
+                        />
+                      </div>
+                      <div className="parcelas-field">
+                        <span>Cartão</span>
+                        <CardPicker
+                          value={editDraft.cardLabel}
+                          cards={cardNames}
+                          custom={editCustomCard}
+                          onChange={(cardLabel) => {
+                            setEditCustomCard(false)
+                            setEditDraft({ ...editDraft, cardLabel })
+                            setEditError(null)
+                          }}
+                          onCustom={() => {
+                            setEditCustomCard(true)
+                            setEditDraft({ ...editDraft, cardLabel: '' })
+                            setEditError(null)
+                          }}
+                          onRemove={(label) => setRemoveCard(label)}
+                        />
+                        {editCustomCard ? (
+                          <input
+                            value={editDraft.cardLabel}
+                            placeholder="Nome do cartão"
+                            onChange={(event) => {
+                              setEditDraft({ ...editDraft, cardLabel: event.target.value })
+                              setEditError(null)
+                            }}
+                          />
+                        ) : null}
+                      </div>
+                      <div className="parcelas-form-actions">
+                        <span className="parcelas-actions-label" aria-hidden="true">
+                          Ação
+                        </span>
+                        <div className="parcelas-form-actions-row">
+                          <button type="button" className="parcelas-btn" onClick={cancelEdit}>
+                            Cancelar
+                          </button>
+                          <button type="submit" className="parcelas-btn primary">
+                            Salvar
+                          </button>
+                        </div>
+                      </div>
+                      {editPreview ? (
+                        <p className="parcelas-preview" aria-live="polite">
+                          {editPreview.count}x de {formatBRL(editPreview.first)}
+                          {editPreview.lastDiffers ? ` · última ${formatBRL(editPreview.last)}` : ''}
+                          {` · última parcela em ${monthLabel(editPreview.lastKey)}`}
+                        </p>
+                      ) : null}
+                      {editError ? (
+                        <p className="parcelas-error" role="alert">
+                          {editError}
+                        </p>
+                      ) : null}
+                    </form>
+                  </li>
+                )
+              }
               return (
                 <li key={purchase.id} className={paid ? 'is-paid' : undefined}>
                   <div>
@@ -636,10 +793,7 @@ export function Parcelas() {
         onConfirm={() => {
           if (!removeId) return
           dispatch({ type: 'REMOVE_INSTALLMENT', id: removeId })
-          if (draft.id === removeId) {
-            setDraft(emptyDraft(draft.startKey))
-            setCustomCard(false)
-          }
+          if (editDraft?.id === removeId) cancelEdit()
           setRemoveId(null)
         }}
       />
@@ -656,6 +810,10 @@ export function Parcelas() {
           if (draft.cardLabel === removeCard) {
             setDraft({ ...draft, cardLabel: '' })
             setCustomCard(false)
+          }
+          if (editDraft?.cardLabel === removeCard) {
+            setEditDraft({ ...editDraft, cardLabel: '' })
+            setEditCustomCard(false)
           }
           setRemoveCard(null)
         }}

@@ -213,7 +213,7 @@ Cada compra guarda:
 - mês da primeira parcela
 - nome do cartão, só como etiqueta; a lista já traz Nubank, Bradesco e MercadoPago, e também os nomes já usados. **Outro cartão** abre um campo para digitar um nome novo. Cada cartão da lista pode ser removido; as compras já lançadas continuam com o nome
 
-Com valor e quantidade válidos, o formulário mostra a prévia: `Nx de R$ …`, o mês da última parcela e, se a última for diferente, o valor dela. Se **Adicionar** ou **Salvar** não gravar, a tela diz o motivo: falta o nome, falta o valor, valor zero ou quantidade fora de 1 a 48.
+Com valor e quantidade válidos, o formulário mostra a prévia: `Nx de R$ …`, o mês da última parcela e, se a última for diferente, o valor dela. Se **Adicionar** ou **Salvar** não gravar, a tela diz o motivo: falta o nome, falta o valor, valor zero ou quantidade fora de 1 a 48. **Editar** abre os mesmos campos na própria linha da compra. O formulário de cima fica só para incluir.
 
 No topo da lista há o resumo: falta pagar geral, compras em aberto, quanto cai neste mês e o recorte por cartão. **Ver agenda** leva à agenda mês a mês, que continua abaixo da lista.
 
