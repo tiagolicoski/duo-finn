@@ -217,6 +217,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     state.installmentPurchases,
     state.installmentCards,
     state.hiddenInstallmentCards,
+    state.overviewCardOrder,
     state.theme,
     state.nav,
     state.profile,

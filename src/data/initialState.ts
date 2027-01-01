@@ -2,6 +2,7 @@ import type { AppState } from './types'
 import { DEFAULT_OVERVIEW_BLOCK_IDS } from './sheetCategories'
 import { currentMonthKey, initialSheets } from './sheetTemplate'
 import { PRESET_INSTALLMENT_CARDS } from '../utils/installments'
+import { DEFAULT_OVERVIEW_CARD_ORDER } from '../utils/overviewCards'
 
 const sheets = initialSheets()
 
@@ -30,4 +31,5 @@ export const initialState: AppState = {
   installmentPurchases: [],
   installmentCards: [...PRESET_INSTALLMENT_CARDS],
   hiddenInstallmentCards: [],
+  overviewCardOrder: [...DEFAULT_OVERVIEW_CARD_ORDER],
 }

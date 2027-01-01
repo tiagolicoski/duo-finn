@@ -33,27 +33,6 @@
   margin: 0 auto;
 }
 
-/* ——— Dashboard bento grid ——— */
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
-  gap: 16px;
-  align-items: stretch;
-  animation: fade-in 0.35s ease;
-}
-
-.dash-main,
-.dash-side {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-.dash-side > :last-child {
-  flex: 1;
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -63,12 +42,6 @@
     opacity: 1;
     transform: none;
   }
-}
-
-.dashboard-grid .span-cartoes,
-.dashboard-grid .detalhes-planilha,
-.dashboard-grid .span-caixa {
-  grid-column: 1 / -1;
 }
 
 .cards-page-grid {
@@ -221,7 +194,4 @@
     pointer-events: auto;
   }
 
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-  }
 }

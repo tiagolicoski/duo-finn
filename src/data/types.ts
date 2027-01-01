@@ -141,6 +141,8 @@ export interface FinanceData {
   installmentCards: string[]
   /** Cartões tirados da lista. As compras já lançadas continuam com o nome. */
   hiddenInstallmentCards: string[]
+  /** Ordem dos cards da visão geral. */
+  overviewCardOrder: import('../utils/overviewCards').OverviewCardId[]
 }
 
 export interface UiState {

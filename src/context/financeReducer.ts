@@ -20,6 +20,7 @@ import {
 } from '../data/sheetTemplate'
 import { newId } from '../utils/format'
 import { addInstallmentCard, splitPurchase } from '../utils/installments'
+import { normalizeOverviewCardOrder } from '../utils/overviewCards'
 import {
   blockShowsInBills,
   categoryExistsInAnyMonth,
@@ -132,6 +133,7 @@ export type FinanceAction =
   | { type: 'REMOVE_INSTALLMENT'; id: string }
   | { type: 'REMOVE_INSTALLMENT_CARD'; label: string }
   | { type: 'UPDATE_SHEET_CATEGORY_TITLE'; monthKey: string; categoryId: string; title: string }
+  | { type: 'SET_OVERVIEW_CARD_ORDER'; order: import('../utils/overviewCards').OverviewCardId[] }
 
 const BUDGET_PRESETS: Record<string, string> = {
   Salário: '#2d5bff',
@@ -207,6 +209,7 @@ export function financeReducer(state: AppState, action: FinanceAction): AppState
       return {
         ...state,
         ...action.finance,
+        overviewCardOrder: normalizeOverviewCardOrder(action.finance.overviewCardOrder),
         monthLabel: monthName && year ? `${monthName} ${year}` : state.monthLabel,
       }
     }
@@ -464,6 +467,11 @@ export function financeReducer(state: AppState, action: FinanceAction): AppState
             : c,
         ),
       }))
+    case 'SET_OVERVIEW_CARD_ORDER':
+      return {
+        ...state,
+        overviewCardOrder: normalizeOverviewCardOrder(action.order),
+      }
     default:
       return state
   }

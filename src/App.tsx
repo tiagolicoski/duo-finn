@@ -2,35 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import './App.css'
 import { Sidebar } from './components/Sidebar'
 import { Header } from './components/Header'
-import { CaixaDoMes } from './components/CaixaDoMes'
-import { SaldoPrevisto } from './components/SaldoPrevisto'
-import { Cartoes } from './components/Cartoes'
-import { ContasPagar } from './components/ContasPagar'
-import { Moradia } from './components/Moradia'
-import { DetalhesPlanilha } from './components/DetalhesPlanilha'
+import { OverviewCards } from './components/OverviewCards'
 import { PlanilhaView } from './components/planilha/PlanilhaView'
 import { Relatorios } from './components/Relatorios'
 import { Parcelas } from './components/Parcelas'
 import { useFinance } from './context/FinanceContext'
 
 function Dashboard() {
-  const { derived } = useFinance()
-  const { showCartoes, showMoradia, showDetalhes } = derived
-
-  return (
-    <div className="dashboard-grid">
-      <div className="dash-main">
-        <SaldoPrevisto />
-      </div>
-      <div className="dash-side">
-        <ContasPagar />
-        {showMoradia ? <Moradia /> : null}
-      </div>
-      {showCartoes && <Cartoes />}
-      {showDetalhes ? <DetalhesPlanilha /> : null}
-      <CaixaDoMes />
-    </div>
-  )
+  return <OverviewCards />
 }
 
 export default function App() {
