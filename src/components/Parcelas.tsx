@@ -82,7 +82,7 @@ export function Parcelas() {
   const [draft, setDraft] = useState(() => emptyDraft(currentMonthKey()))
   const [removeId, setRemoveId] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
-  const [filter, setFilter] = useState<ListFilter>('all')
+  const [filter, setFilter] = useState<ListFilter>('open')
   const [sort, setSort] = useState<ListSort>('remaining')
   const editing = purchases.find((item) => item.id === draft.id)
   const removeTarget = purchases.find((item) => item.id === removeId)
@@ -212,7 +212,6 @@ export function Parcelas() {
               setFormError(null)
             }}
           />
-          <span className="parcelas-field-help">Use um nome que descreva a compra.</span>
         </label>
         <label>
           Valor da compra
@@ -270,18 +269,6 @@ export function Parcelas() {
             ))}
           </datalist>
         </label>
-        {preview ? (
-          <p className="parcelas-preview" aria-live="polite">
-            {preview.count}x de {formatBRL(preview.first)}
-            {preview.lastDiffers ? ` · última ${formatBRL(preview.last)}` : ''}
-            {` · última parcela em ${monthLabel(preview.lastKey)}`}
-          </p>
-        ) : null}
-        {formError ? (
-          <p className="parcelas-error" role="alert">
-            {formError}
-          </p>
-        ) : null}
         <div className="parcelas-form-actions">
           {editing ? (
             <button
@@ -299,6 +286,19 @@ export function Parcelas() {
             {editing ? 'Salvar' : 'Adicionar'}
           </button>
         </div>
+        <p className="parcelas-field-help">Use um nome que descreva a compra.</p>
+        {preview ? (
+          <p className="parcelas-preview" aria-live="polite">
+            {preview.count}x de {formatBRL(preview.first)}
+            {preview.lastDiffers ? ` · última ${formatBRL(preview.last)}` : ''}
+            {` · última parcela em ${monthLabel(preview.lastKey)}`}
+          </p>
+        ) : null}
+        {formError ? (
+          <p className="parcelas-error" role="alert">
+            {formError}
+          </p>
+        ) : null}
       </form>
 
       {purchases.length > 0 ? (
