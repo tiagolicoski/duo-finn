@@ -16,7 +16,7 @@ Sem essas chaves, `npm run dev` continua no arquivo local: o Vite grava `data/du
 
 ## O que está no ar
 
-O site publicado é [https://tiagolicoski.github.io/duo-finn/](https://tiagolicoski.github.io/duo-finn/). Ele pede e-mail e senha. No celular, a outra conta usa esse mesmo endereço no navegador. O endereço antigo, `https://tiagolicoski.github.io/Telas_Uteis/`, fica só para redirecionar a quem ainda tiver o link velho.
+O site publicado é [https://tiagolicoski.github.io/duo-finn/](https://tiagolicoski.github.io/duo-finn/). Ele pede e-mail e senha. No celular, a outra conta usa esse mesmo endereço no navegador. O endereço antigo, `https://tiagolicoski.github.io/Telas_Uteis/`, deve redirecionar para este site depois que o redirecionamento for publicado na `main` do repositório Telas_Uteis.
 
 O banco é o projeto Supabase **duo-finn**, em `https://vqpgukezhmyqibjlkbpb.supabase.co` (o endereço é o Project ID mais `.supabase.co`). Abrir essa URL no navegador devolve `requested path is invalid`: ela é a API, não o site.
 
