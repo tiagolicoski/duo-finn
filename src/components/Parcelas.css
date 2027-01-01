@@ -23,7 +23,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 12px;
-  align-items: end;
+  align-items: start;
   min-width: 0;
 }
 
@@ -41,6 +41,7 @@
 }
 
 .parcelas-form input,
+.parcelas-form select,
 .parcelas-form .month-grid-trigger {
   width: 100%;
   min-width: 0;
@@ -84,11 +85,26 @@
   color: var(--danger);
 }
 
-.parcelas-form-actions,
+.parcelas-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.parcelas-form-actions-row,
 .parcelas-row-actions {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.parcelas-actions-label {
+  visibility: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .parcelas-btn {
@@ -187,20 +203,12 @@
   box-shadow: var(--shadow);
 }
 
-.parcelas-sort {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.parcelas-sort select {
-  min-width: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xs);
+.parcelas-select {
+  height: 34px;
+  min-width: 168px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text);
   font: inherit;
@@ -356,7 +364,7 @@
     width: 100%;
   }
 
-  .parcelas-form-actions .parcelas-btn {
+  .parcelas-form-actions-row .parcelas-btn {
     flex: 1;
   }
 
@@ -365,8 +373,7 @@
   }
 
   .parcelas-list-head,
-  .parcelas-list-controls,
-  .parcelas-sort {
+  .parcelas-list-controls {
     width: 100%;
   }
 
@@ -378,8 +385,8 @@
     flex: 1;
   }
 
-  .parcelas-sort select {
-    flex: 1;
+  .parcelas-select {
+    width: 100%;
   }
 
   .parcelas-list li {

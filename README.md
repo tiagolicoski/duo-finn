@@ -211,7 +211,7 @@ Cada compra guarda:
 - **valor da compra** — o total; zero não é aceito
 - quantidade, de 1 a 48; o campo começa vazio
 - mês da primeira parcela
-- nome do cartão, só como etiqueta; o campo sugere os nomes já usados
+- nome do cartão, só como etiqueta; a lista já traz Nubank, Bradesco e MercadoPago, e também os nomes já usados. **Outro cartão** abre um campo para digitar um nome novo
 
 Com valor e quantidade válidos, o formulário mostra a prévia: `Nx de R$ …`, o mês da última parcela e, se a última for diferente, o valor dela. Se **Adicionar** ou **Salvar** não gravar, a tela diz o motivo: falta o nome, falta o valor, valor zero ou quantidade fora de 1 a 48.
 

@@ -43,6 +43,9 @@ const emptyDraft = (startKey: string) => ({
 type ListFilter = 'open' | 'paid' | 'all'
 type ListSort = 'remaining' | 'start'
 
+const PRESET_CARDS = ['Bradesco', 'MercadoPago', 'Nubank']
+const OTHER_CARD = '__outro__'
+
 function draftProblems(draft: ReturnType<typeof emptyDraft>): string[] {
   const problems: string[] = []
   if (!draft.label.trim()) problems.push('Falta o nome da compra.')
@@ -84,6 +87,7 @@ export function Parcelas() {
   const [formError, setFormError] = useState<string | null>(null)
   const [filter, setFilter] = useState<ListFilter>('open')
   const [sort, setSort] = useState<ListSort>('remaining')
+  const [customCard, setCustomCard] = useState(false)
   const editing = purchases.find((item) => item.id === draft.id)
   const removeTarget = purchases.find((item) => item.id === removeId)
   const agenda = agendaByMonth(purchases)
@@ -93,7 +97,7 @@ export function Parcelas() {
   const summary = summarizeInstallments(purchases, { kind: 'month', key: todayKey })
   const currentMonthTotal = agenda.find((month) => month.key === todayKey)?.total ?? 0
   const cardNames = useMemo(() => {
-    const names = new Set<string>()
+    const names = new Set<string>(PRESET_CARDS)
     for (const purchase of purchases) {
       const name = purchase.cardLabel.trim()
       if (name) names.add(name)
@@ -162,18 +166,21 @@ export function Parcelas() {
     }
     dispatch({ type: 'SAVE_INSTALLMENT', purchase })
     setDraft(emptyDraft(draft.startKey))
+    setCustomCard(false)
     setFormError(null)
   }
 
   function editPurchase(purchase: InstallmentPurchase) {
+    const cardLabel = purchase.cardLabel.trim()
     setDraft({
       id: purchase.id,
       label: purchase.label,
       purchaseAmount: moneyField(purchaseTotal(purchase)),
       count: String(purchase.count),
       startKey: purchase.startKey,
-      cardLabel: purchase.cardLabel,
+      cardLabel,
     })
+    setCustomCard(Boolean(cardLabel) && !cardNames.includes(cardLabel))
     setFormError(null)
   }
 
@@ -254,37 +261,61 @@ export function Parcelas() {
         </div>
         <label>
           Cartão
-          <input
-            value={draft.cardLabel}
-            placeholder="Nubank"
-            list="parcelas-cartoes"
+          <select
+            value={customCard ? OTHER_CARD : draft.cardLabel}
             onChange={(event) => {
-              setDraft({ ...draft, cardLabel: event.target.value })
+              const value = event.target.value
+              if (value === OTHER_CARD) {
+                setCustomCard(true)
+                setDraft({ ...draft, cardLabel: '' })
+              } else {
+                setCustomCard(false)
+                setDraft({ ...draft, cardLabel: value })
+              }
               setFormError(null)
             }}
-          />
-          <datalist id="parcelas-cartoes">
+          >
+            <option value="">Escolher cartão</option>
             {cardNames.map((name) => (
-              <option key={name} value={name} />
+              <option key={name} value={name}>
+                {name}
+              </option>
             ))}
-          </datalist>
-        </label>
-        <div className="parcelas-form-actions">
-          {editing ? (
-            <button
-              type="button"
-              className="parcelas-btn"
-              onClick={() => {
-                setDraft(emptyDraft(draft.startKey))
+            <option value={OTHER_CARD}>Outro cartão</option>
+          </select>
+          {customCard ? (
+            <input
+              value={draft.cardLabel}
+              placeholder="Nome do cartão"
+              onChange={(event) => {
+                setDraft({ ...draft, cardLabel: event.target.value })
                 setFormError(null)
               }}
-            >
-              Cancelar
-            </button>
+            />
           ) : null}
-          <button type="submit" className="parcelas-btn primary">
-            {editing ? 'Salvar' : 'Adicionar'}
-          </button>
+        </label>
+        <div className="parcelas-form-actions">
+          <span className="parcelas-actions-label" aria-hidden="true">
+            Ação
+          </span>
+          <div className="parcelas-form-actions-row">
+            {editing ? (
+              <button
+                type="button"
+                className="parcelas-btn"
+                onClick={() => {
+                  setDraft(emptyDraft(draft.startKey))
+                  setCustomCard(false)
+                  setFormError(null)
+                }}
+              >
+                Cancelar
+              </button>
+            ) : null}
+            <button type="submit" className="parcelas-btn primary">
+              {editing ? 'Salvar' : 'Adicionar'}
+            </button>
+          </div>
         </div>
         <p className="parcelas-field-help">Use um nome que descreva a compra.</p>
         {preview ? (
@@ -364,16 +395,15 @@ export function Parcelas() {
                   </button>
                 ))}
               </div>
-              <label className="parcelas-sort">
-                Ordenar
-                <select
-                  value={sort}
-                  onChange={(event) => setSort(event.target.value as ListSort)}
-                >
-                  <option value="remaining">Maior falta primeiro</option>
-                  <option value="start">Primeira parcela</option>
-                </select>
-              </label>
+              <select
+                className="parcelas-select"
+                aria-label="Ordenar compras"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as ListSort)}
+              >
+                <option value="remaining">Maior falta primeiro</option>
+                <option value="start">Primeira parcela</option>
+              </select>
             </div>
           ) : null}
         </div>
@@ -487,7 +517,10 @@ export function Parcelas() {
         onConfirm={() => {
           if (!removeId) return
           dispatch({ type: 'REMOVE_INSTALLMENT', id: removeId })
-          if (draft.id === removeId) setDraft(emptyDraft(draft.startKey))
+          if (draft.id === removeId) {
+            setDraft(emptyDraft(draft.startKey))
+            setCustomCard(false)
+          }
           setRemoveId(null)
         }}
       />
