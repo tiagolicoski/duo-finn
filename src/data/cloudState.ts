@@ -1,6 +1,6 @@
 import type { AppState } from './types'
-import { fetchRemote, type RemoteState } from './remoteState'
-import { financePayload, financeSlice, saveFinance, scoreFinance, stateFromPayload } from './storage'
+import type { RemoteState } from './remoteState'
+import { financePayload, financeSlice, saveFinance, stateFromPayload } from './storage'
 import { supabase } from './supabaseClient'
 
 function syncedKey(userId: string) {
@@ -21,14 +21,8 @@ export function accountLabel(email: string | undefined, metadata: Record<string,
     const value = meta[key]
     if (typeof value === 'string' && value.trim()) return value.trim()
   }
-  if (email && /marcele/i.test(email)) return 'Marcele'
-  if (email && /tiago/i.test(email)) return 'Tiago'
   const local = email?.split('@')[0]
   return local || 'Conta'
-}
-
-export function isTiagoAccount(email: string | undefined, label: string) {
-  return /tiago/i.test(label) || /tiago/i.test(email ?? '')
 }
 
 export async function fetchCloud(userId: string): Promise<RemoteState | null> {
@@ -59,15 +53,4 @@ export async function pushCloud(userId: string, state: AppState): Promise<number
   saveFinance(state, updatedAt, userId)
   markCloudSynced(userId)
   return updatedAt
-}
-
-/** Planilha deste computador, só existe com o servidor do Vite ligado. */
-export async function spreadsheetOnThisComputer(): Promise<RemoteState | null> {
-  try {
-    const file = await fetchRemote()
-    if (file && scoreFinance(file.finance) > 0) return file
-  } catch {
-    return null
-  }
-  return null
 }

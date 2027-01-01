@@ -3,9 +3,9 @@
 -- (cadastro público desligado em Authentication → Sign In / Providers → Email).
 -- O JSON da ficha do usuário é só leitura. O nome entra com:
 -- update auth.users
--- set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"full_name":"Tiago"}'::jsonb
+-- set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"full_name":"Conta 1"}'::jsonb
 -- where email = 'email-da-conta';
--- Um e-mail com tiago ou marcele já mostra o nome, mesmo sem esse update.
+-- Sem full_name, a tela usa a parte do e-mail antes do @.
 
 create table if not exists public.planilhas (
   user_id uuid primary key references auth.users (id) on delete cascade,

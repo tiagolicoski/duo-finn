@@ -8,7 +8,7 @@ Cada pessoa tem a própria planilha. Uma conta não vê a da outra.
 
 Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (veja `.env.example`), a planilha fica no **Supabase**, plano Free, uma linha por conta na tabela `public.planilhas`. O JSON dessa linha também guarda as compras parceladas (`installmentPurchases`). O site publicado no GitHub Pages usa essas mesmas chaves. Sem internet, o aparelho mostra a última cópia que carregou e não atualiza o outro aparelho até voltar a conectar.
 
-Na **primeira entrada neste computador**, se a conta ainda estiver vazia no Supabase e for a conta de importação, o app envia a planilha de `data/duo-finn.json`. As outras contas começam com um mês vazio. O nome na tela sai de `full_name` no usuário. Sem esse campo, o app usa a parte do e-mail antes do `@`. A conta de importação é a que o código reconhece como dona da planilha deste computador.
+Na **primeira entrada**, se a conta ainda estiver vazia no Supabase, ela começa com um mês vazio. O app não envia a planilha local deste computador. O nome na tela sai de `full_name` no usuário. Sem esse campo, o app usa a parte do e-mail antes do `@`.
 
 Sem essas chaves, `npm run dev` continua no arquivo local: o Vite grava `data/duo-finn.json` em `/api/state`, e os navegadores deste PC compartilham a mesma planilha. Esse arquivo não vai para o git. Nesse modo o menu ainda mostra Pessoa 1 / Pessoa 2, e o botão só troca o rótulo.
 

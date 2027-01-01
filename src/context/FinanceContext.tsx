@@ -11,10 +11,8 @@ import {
 } from 'react'
 import {
   fetchCloud,
-  isTiagoAccount,
   markCloudSynced,
   pushCloud,
-  spreadsheetOnThisComputer,
   wasCloudSynced,
 } from '../data/cloudState'
 import { fetchRemote, markSynced, pushRemote, wasSynced } from '../data/remoteState'
@@ -124,23 +122,6 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           if (cancelled) return
           const localScore = scoreFinance(local.state)
           const remoteScore = remote ? scoreFinance(remote.finance) : 0
-          if (
-            remoteScore === 0 &&
-            localScore === 0 &&
-            isTiagoAccount(account.email, account.label)
-          ) {
-            const file = await spreadsheetOnThisComputer()
-            if (cancelled) return
-            if (file && scoreFinance(file.finance) > 0) {
-              revisionRef.current = await pushCloud(userId, {
-                ...local.state,
-                ...file.finance,
-              })
-              skipSaveRef.current = true
-              dispatch({ type: 'HYDRATE_FINANCE', finance: file.finance })
-              return
-            }
-          }
           const firstVisit = !wasCloudSynced(userId)
           const remoteWins =
             remote != null &&
@@ -192,7 +173,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [account.cloud, account.email, account.label, userId])
+  }, [account.cloud, userId])
 
   useEffect(() => {
     if (!readyRef.current) return
