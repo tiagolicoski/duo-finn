@@ -44,12 +44,44 @@ const emptyDraft = (startKey: string) => ({
 })
 
 type ListFilter = 'open' | 'paid' | 'all'
-type ListSort = 'remaining' | 'start'
+type ListSort = 'remaining' | 'remaining-asc' | 'start' | 'end' | 'name' | 'card'
 
 const SORT_OPTIONS: { id: ListSort; label: string }[] = [
   { id: 'remaining', label: 'Maior falta primeiro' },
+  { id: 'remaining-asc', label: 'Menor falta primeiro' },
   { id: 'start', label: 'Primeira parcela' },
+  { id: 'end', label: 'Termina primeiro' },
+  { id: 'name', label: 'Nome' },
+  { id: 'card', label: 'Cartão' },
 ]
+
+function lastInstallmentKey(purchase: InstallmentPurchase): string {
+  return shiftMonthKey(purchase.startKey, Math.max(1, purchase.count) - 1)
+}
+
+function comparePurchases(
+  a: { purchase: InstallmentPurchase; progress: ReturnType<typeof installmentProgress> },
+  b: { purchase: InstallmentPurchase; progress: ReturnType<typeof installmentProgress> },
+  sort: ListSort,
+): number {
+  const byName = a.purchase.label.localeCompare(b.purchase.label, 'pt-BR')
+  const byStart = a.purchase.startKey.localeCompare(b.purchase.startKey) || byName
+  if (sort === 'remaining-asc') {
+    return a.progress.remainingAmount - b.progress.remainingAmount || byStart
+  }
+  if (sort === 'start') return byStart
+  if (sort === 'end') {
+    return lastInstallmentKey(a.purchase).localeCompare(lastInstallmentKey(b.purchase)) || byName
+  }
+  if (sort === 'name') return byName || byStart
+  if (sort === 'card') {
+    const aCard = a.purchase.cardLabel.trim()
+    const bCard = b.purchase.cardLabel.trim()
+    if (!aCard !== !bCard) return aCard ? -1 : 1
+    return aCard.localeCompare(bCard, 'pt-BR') || byName
+  }
+  return b.progress.remainingAmount - a.progress.remainingAmount || byStart
+}
 
 function CardPicker({
   value,
@@ -345,17 +377,7 @@ export function Parcelas() {
       const aPaid = a.progress.remainingAmount <= 0
       const bPaid = b.progress.remainingAmount <= 0
       if (aPaid !== bPaid) return aPaid ? 1 : -1
-      if (sort === 'start') {
-        return (
-          a.purchase.startKey.localeCompare(b.purchase.startKey) ||
-          a.purchase.label.localeCompare(b.purchase.label, 'pt-BR')
-        )
-      }
-      return (
-        b.progress.remainingAmount - a.progress.remainingAmount ||
-        a.purchase.startKey.localeCompare(b.purchase.startKey) ||
-        a.purchase.label.localeCompare(b.purchase.label, 'pt-BR')
-      )
+      return comparePurchases(a, b, sort)
     })
     return filtered
   }, [purchases, filter, sort])

@@ -287,6 +287,8 @@
 
 .parcelas-sort-panel {
   gap: 6px;
+  max-height: min(320px, calc(100vh - 24px));
+  overflow: auto;
 }
 
 .parcelas-list ul,
