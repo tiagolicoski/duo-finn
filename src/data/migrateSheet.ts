@@ -40,6 +40,7 @@ type LegacyMonth = {
   extraIncomeLabel?: string
   extraIncomeAmount?: number
   extraIncomeDay?: unknown
+  previousBalance?: unknown
   categories?: SheetCategory[]
   sharedLabel?: string
   sharedAmountA?: number
@@ -72,6 +73,10 @@ function migrateExtras(raw: LegacyMonth): ExtraIncome[] {
   return [{ id: `${raw.key}-extra`, label, amount, day }]
 }
 
+function previousBalanceOrZero(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0
+}
+
 export function migrateMonthSheet(raw: LegacyMonth): MonthSheet {
   return {
     key: raw.key,
@@ -79,6 +84,7 @@ export function migrateMonthSheet(raw: LegacyMonth): MonthSheet {
     netSalary: raw.netSalary ?? 0,
     salaryDay: dayOrNull(raw.salaryDay),
     extraIncomes: migrateExtras(raw),
+    previousBalance: previousBalanceOrZero(raw.previousBalance),
     categories: migrateCategories(raw.categories ?? []),
   }
 }

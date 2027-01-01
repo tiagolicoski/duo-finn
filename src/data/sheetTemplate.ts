@@ -103,6 +103,7 @@ export function cloneMonthSheetFromSource(
       amount: item.amount,
       day: item.day ?? null,
     })),
+    previousBalance: 0,
     categories: source.categories.map((c) => ({
       id: c.id,
       title: c.title,
@@ -128,6 +129,7 @@ export function createMonthSheet(
     netSalary: 0,
     salaryDay: null,
     extraIncomes: [],
+    previousBalance: 0,
     categories: categoryTemplate
       ? cloneCategoriesForNewMonth(categoryTemplate)
       : buildDefaultCategories(),

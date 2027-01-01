@@ -10,9 +10,10 @@ import type {
 } from '../data/types'
 import {
   categoryTotal,
-  monthCoreBalance,
   monthCoreExpensesTotal,
   monthDetailExpensesTotal,
+  monthPredictedBalance,
+  monthPreviousBalance,
 } from './sheet'
 import { blockShowsInBills, formatBlockTitle } from './sheetBlocks'
 
@@ -213,8 +214,17 @@ export function buildBudgetFromSheet(
   coreBlockIds: string[],
 ): BudgetLine[] {
   const lines: BudgetLine[] = []
-  const sobra = monthCoreBalance(sheet, coreBlockIds)
+  const sobra = monthPredictedBalance(sheet, coreBlockIds)
+  const previous = monthPreviousBalance(sheet)
 
+  if (previous !== 0) {
+    lines.push({
+      id: 'budget-previous',
+      label: 'Saldo mês anterior',
+      amount: previous,
+      color: '#0f766e',
+    })
+  }
   if (sheet.netSalary > 0) {
     lines.push({
       id: 'budget-salary',
@@ -310,7 +320,7 @@ export function overviewFromSheet(
     monthlySalary: sheet.netSalary,
     coreExpensesTotal: monthCoreExpensesTotal(sheet, coreBlockIds),
     detailExpensesTotal: monthDetailExpensesTotal(sheet, coreBlockIds),
-    balance: monthCoreBalance(sheet, coreBlockIds),
+    balance: monthPredictedBalance(sheet, coreBlockIds),
     sheetLabel: sheet.label,
     showCartoes: coreBlockIds.includes('cartao'),
     showMoradia: coreBlockIds.includes('casa'),

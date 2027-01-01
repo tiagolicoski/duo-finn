@@ -171,6 +171,7 @@ No topo, o botão com o nome do mês (ex.: Dezembro/2026) abre a mesma lista e t
 No topo de cada mês:
 
 - **Salário líquido** e o **dia** em que ele entra
+- **Saldo mês anterior** — o valor que já estava na conta no começo do mês. Você digita; o app não soma os meses anteriores. Aceita zero e valor negativo. Ao criar outro mês, esse campo começa vazio
 - **Entrada extra** — uma ou mais linhas, cada uma com descrição (ex.: freela, aluguel recebido), valor e o **dia** em que entra. **+ Entrada** inclui outra. A soma entra na sobra junto com o salário
 
 Blocos padrão (linhas editáveis, valores começam zerados):
@@ -196,7 +197,9 @@ Recursos da planilha:
 
 Fórmula da sobra (mês ativo):
 
-`salário líquido + entrada extra − soma dos blocos no saldo`
+`saldo mês anterior + salário líquido + entrada extra − soma dos blocos no saldo`
+
+Esse é o mesmo número do **Saldo previsto** e o saldo com que o caixa termina, quando salário, extras e as contas do saldo têm dia. Relatórios continuam somando, em cada mês, só `salário + entrada extra − blocos no saldo`, sem o saldo digitado, para a sobra acumulada não contar o mesmo dinheiro duas vezes.
 
 ## Parcelas
 
@@ -218,12 +221,12 @@ Conta nova abre essa tela vazia.
 
 Lê o mês ativo e monta:
 
-- **Saldo previsto** — barra de orçamento (salário, entrada extra, despesas por bloco) e atalhos para subir ou descer blocos do saldo
+- **Saldo previsto** — o que sobra depois dos pagamentos do mês, já com o saldo mês anterior digitado na planilha. A barra mostra esse saldo, o salário, a entrada extra e as despesas por bloco
 - **Contas a pagar** — linhas com dia de vencimento; marcar pago ou desmarcar
 - **Moradia** — itens do bloco CASA, quando houver valores
 - **Cartões** — faturas do bloco de cartão, com a parte de cada uma no total e a lista (nome, dia e valor)
 - **Detalhes da planilha** — blocos e linhas que ficaram fora do saldo
-- **Caixa do mês** — ordem do dinheiro no mês. O caixa abre com a sobra acumulada dos meses anteriores (a mesma conta do saldo previsto de cada um). No mesmo dia, o que entra conta antes do que sai. Conta marcada como paga não entra no aviso de falta de dinheiro; com todas pagas, o aviso some. Conta do saldo sem dia fica de fora e o card avisa o valor. Se a sobra deste mês for menor que a do mês anterior, o card pede atenção
+- **Caixa do mês** — ordem do dinheiro no mês. O caixa abre com o **Saldo mês anterior** digitado na planilha. No mesmo dia, o que entra conta antes do que sai. Conta marcada como paga não entra no aviso de falta de dinheiro; com todas pagas, o aviso some. Conta do saldo sem dia fica de fora e o card avisa o valor. Se a sobra deste mês for menor que a do mês anterior, o card pede atenção. Essa comparação usa o saldo previsto de cada mês, já com o saldo digitado
 
 ## O que mais existe
 

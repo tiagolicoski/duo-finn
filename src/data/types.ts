@@ -97,6 +97,8 @@ export interface MonthSheet {
   salaryDay: number | null
   /** Valores que entram além do salário. */
   extraIncomes: ExtraIncome[]
+  /** Saldo digitado que já estava na conta no início do mês. Pode ser negativo. */
+  previousBalance: number
   categories: SheetCategory[]
 }
 

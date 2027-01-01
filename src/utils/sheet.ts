@@ -40,11 +40,25 @@ export function monthCoreBalance(
   return monthIncomeTotal(sheet) - monthCoreExpensesTotal(sheet, coreBlockIds)
 }
 
+export function monthPreviousBalance(sheet: MonthSheet): number {
+  return typeof sheet.previousBalance === 'number' && Number.isFinite(sheet.previousBalance)
+    ? sheet.previousBalance
+    : 0
+}
+
+/** Saldo previsto: o que sobra depois dos pagamentos, já com o saldo digitado do mês anterior. */
+export function monthPredictedBalance(
+  sheet: MonthSheet,
+  coreBlockIds: string[],
+): number {
+  return monthPreviousBalance(sheet) + monthCoreBalance(sheet, coreBlockIds)
+}
+
 export function monthBalance(
   sheet: MonthSheet,
   coreBlockIds: string[],
 ): number {
-  return monthCoreBalance(sheet, coreBlockIds)
+  return monthPredictedBalance(sheet, coreBlockIds)
 }
 
 export function monthsByYear(months: MonthSheet[]): { year: string; months: MonthSheet[] }[] {

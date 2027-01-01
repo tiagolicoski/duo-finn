@@ -21,7 +21,7 @@ export function SaldoPrevisto() {
             <p className="sync-badge">Planilha: {planilhaLabel}</p>
           )}
           <p className="card-value">{formatBRL(balance)}</p>
-          <p className="saldo-note">Desconta: {blocksNote}</p>
+          <p className="saldo-note">Inclui o saldo mês anterior. Desconta: {blocksNote}</p>
           {salaryPctLabel && <span className="badge-up">{salaryPctLabel}</span>}
           <OverviewBlockToggles />
         </div>

@@ -40,10 +40,10 @@ export function forecastBalance(lines: BudgetLine[]) {
 }
 
 export function budgetSegments(lines: BudgetLine[]) {
-  const total = lines.reduce((s, l) => s + l.amount, 0)
+  const total = lines.reduce((s, l) => s + Math.max(0, l.amount), 0)
   if (total <= 0) return []
   return lines.map((l) => ({
     ...l,
-    pct: pct(l.amount, total),
+    pct: pct(Math.max(0, l.amount), total),
   }))
 }

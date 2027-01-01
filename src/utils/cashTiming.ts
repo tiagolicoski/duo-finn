@@ -1,5 +1,5 @@
 import type { MonthSheet } from '../data/types'
-import { monthCoreBalance } from './sheet'
+import { monthPredictedBalance, monthPreviousBalance } from './sheet'
 import { formatBlockTitle } from './sheetBlocks'
 
 export type CashEvent = {
@@ -37,21 +37,12 @@ type Draft = {
   paid?: boolean
 }
 
-export function carriedFromPreviousMonths(
-  months: MonthSheet[],
-  activeKey: string,
-  coreBlockIds: string[],
+export function carriedFromSheet(
+  sheet: MonthSheet,
 ): { amount: number; label: string } | null {
-  const sorted = [...months].sort((a, b) => a.key.localeCompare(b.key))
-  const index = sorted.findIndex((month) => month.key === activeKey)
-  if (index <= 0) return null
-  const amount = sorted
-    .slice(0, index)
-    .reduce((sum, month) => sum + monthCoreBalance(month, coreBlockIds), 0)
+  const amount = monthPreviousBalance(sheet)
   if (Math.abs(amount) <= 0.009) return null
-  const label =
-    index === 1 ? `Saldo de ${sorted[0]!.label}` : 'Saldo dos meses anteriores'
-  return { amount, label }
+  return { amount, label: 'Saldo mês anterior' }
 }
 
 /** Simula o caixa do mês: entradas no dia marcado, saídas no vencimento. */
@@ -172,7 +163,7 @@ export function balanceDrop(
   const previous = index > 0 ? sorted[index - 1] : undefined
   if (!previous) return null
 
-  const previousBalance = monthCoreBalance(previous, coreBlockIds)
+  const previousBalance = monthPredictedBalance(previous, coreBlockIds)
 
   const drop = previousBalance - currentBalance
   if (drop <= 0.009) return null

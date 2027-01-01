@@ -5,7 +5,7 @@ import { useFinance } from '../../context/FinanceContext'
 import { ConfirmDialog } from './ConfirmDialog'
 import {
   getSheetMonth,
-  monthCoreBalance,
+  monthPredictedBalance,
   monthCoreExpensesTotal,
   monthDetailExpensesTotal,
   monthsByYear,
@@ -38,7 +38,7 @@ export function PlanilhaView() {
   const coreIds = state.overviewBlockIds
   const coreExpenses = monthCoreExpensesTotal(sheet, coreIds)
   const detailExpenses = monthDetailExpensesTotal(sheet, coreIds)
-  const balance = monthCoreBalance(sheet, coreIds)
+  const balance = monthPredictedBalance(sheet, coreIds)
 
   function confirmRemoveMonth() {
     if (!sheet) return
@@ -105,6 +105,21 @@ export function PlanilhaView() {
               }
             />
           </div>
+          <span className="sheet-field-label">Saldo mês anterior</span>
+          <MoneyInput
+            className="sheet-previous-balance"
+            value={sheet.previousBalance ?? 0}
+            allowNegative
+            aria-label="Saldo mês anterior"
+            onCommit={(previousBalance) =>
+              dispatch({
+                type: 'UPDATE_SHEET_HEADER',
+                monthKey: sheet.key,
+                field: 'previousBalance',
+                value: previousBalance,
+              })
+            }
+          />
         </div>
 
         <div className="sheet-top-field sheet-top-extra">

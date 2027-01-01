@@ -65,6 +65,10 @@
   min-width: 0;
 }
 
+.sheet-top .sheet-previous-balance {
+  width: 100%;
+}
+
 .sheet-top .sheet-money-day input.sheet-payday,
 .sheet-top .sheet-extra-row input.sheet-payday {
   flex: 0 0 72px;

@@ -14,6 +14,15 @@ export function formatMoneyField(value: number): string {
   })
 }
 
+/** Igual ao campo de moeda, e mostra também valor negativo. */
+export function formatSignedMoneyField(value: number): string {
+  if (!Number.isFinite(value) || value === 0) return ''
+  return value.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
 export function parseAmount(input: string): number {
   const trimmed = input.trim()
   if (!trimmed) return 0
@@ -24,6 +33,22 @@ export function parseAmount(input: string): number {
   const normalized = trimmed.replace(/\s/g, '').replace(/\./g, '').replace(',', '.')
   const n = parseFloat(normalized)
   return Number.isFinite(n) ? Math.max(0, n) : 0
+}
+
+/** Aceita valor negativo, para o saldo que veio do mês anterior. */
+export function parseSignedAmount(input: string): number {
+  const trimmed = input.trim()
+  if (!trimmed) return 0
+  const negative = trimmed.startsWith('-') || trimmed.startsWith('−')
+  const unsigned = trimmed.replace(/^[-−]\s*/, '')
+  if (/^\d+$/.test(unsigned)) {
+    const n = Number.parseInt(unsigned, 10)
+    return negative ? -n : n
+  }
+  const normalized = unsigned.replace(/\s/g, '').replace(/\./g, '').replace(',', '.')
+  const n = parseFloat(normalized)
+  if (!Number.isFinite(n)) return 0
+  return negative ? -Math.abs(n) : Math.abs(n)
 }
 
 /** Máscara enquanto digita: 1500 vira 1.500 e 1500,5 vira 1.500,5. */
@@ -76,6 +101,15 @@ export function moneyValueToEdit(value: number): string {
   const [whole, frac] = fixed.toFixed(2).split('.')
   if (frac === '00') return whole
   return `${whole},${frac}`
+}
+
+export function signedMoneyValueToEdit(value: number): string {
+  if (!Number.isFinite(value) || value === 0) return ''
+  const fixed = Math.round(value * 100) / 100
+  const sign = fixed < 0 ? '-' : ''
+  const [whole, frac] = Math.abs(fixed).toFixed(2).split('.')
+  if (frac === '00') return `${sign}${whole}`
+  return `${sign}${whole},${frac}`
 }
 
 export function pct(part: number, total: number): number {

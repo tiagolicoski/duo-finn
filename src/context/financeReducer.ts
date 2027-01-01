@@ -90,7 +90,7 @@ export type FinanceAction =
   | {
       type: 'UPDATE_SHEET_HEADER'
       monthKey: string
-      field: 'netSalary' | 'salaryDay'
+      field: 'netSalary' | 'salaryDay' | 'previousBalance'
       value: string | number | null
     }
   | {

@@ -40,7 +40,7 @@ import {
 import {
   balanceDrop,
   buildCashTiming,
-  carriedFromPreviousMonths,
+  carriedFromSheet,
   type BalanceDrop,
   type CashTiming,
 } from '../utils/cashTiming'
@@ -262,13 +262,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     const payablesDayTotal = payablesVisible.reduce((s, p) => s + p.amount, 0)
     const balance = sheetDerived?.balance ?? 0
     const activeSheet = getSheetMonth(state.sheetMonths, state.activeSheetMonthKey)
-    const carried = activeSheet
-      ? carriedFromPreviousMonths(
-          state.sheetMonths,
-          state.activeSheetMonthKey,
-          state.overviewBlockIds,
-        )
-      : null
+    const carried = activeSheet ? carriedFromSheet(activeSheet) : null
     const cashTiming = activeSheet
       ? buildCashTiming(activeSheet, state.overviewBlockIds, carried, state.payablePaid)
       : null
