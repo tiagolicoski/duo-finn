@@ -1,8 +1,17 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useFinance } from '../context/FinanceContext'
 import type { InstallmentPurchase } from '../data/types'
+import { monthKeyToLabel } from '../data/sheetTemplate'
 import { currentMonthKey } from '../utils/overviewFromSheet'
-import { agendaByMonth, installmentProgress, purchaseTotal } from '../utils/installments'
+import {
+  agendaByMonth,
+  installmentProgress,
+  purchaseSlots,
+  purchaseTotal,
+  shiftMonthKey,
+  splitPurchase,
+  summarizeInstallments,
+} from '../utils/installments'
 import {
   formatMoneyField,
   formatPurchaseTyping,
@@ -18,25 +27,109 @@ function moneyField(value: number): string {
   return formatMoneyField(value)
 }
 
+function monthLabel(key: string): string {
+  return monthKeyToLabel(key).replace('/', ' de ')
+}
+
 const emptyDraft = (startKey: string) => ({
   id: '',
   label: '',
   purchaseAmount: '',
-  count: '10',
+  count: '',
   startKey,
   cardLabel: '',
 })
+
+type ListFilter = 'open' | 'paid' | 'all'
+type ListSort = 'remaining' | 'start'
+
+function draftProblems(draft: ReturnType<typeof emptyDraft>): string[] {
+  const problems: string[] = []
+  if (!draft.label.trim()) problems.push('Falta o nome da compra.')
+  if (!draft.purchaseAmount.trim()) problems.push('Falta o valor da compra.')
+  else {
+    const amount = parseAmount(draft.purchaseAmount)
+    if (!Number.isFinite(amount) || amount <= 0) {
+      problems.push('O valor da compra precisa ser maior que zero.')
+    }
+  }
+  const count = Number(draft.count)
+  if (!draft.count.trim() || !Number.isInteger(count) || count < 1 || count > 48) {
+    problems.push('A quantidade precisa ser um número de 1 a 48.')
+  }
+  return problems
+}
+
+function splitPreview(amountText: string, countText: string, startKey: string) {
+  const amount = parseAmount(amountText)
+  const count = Number(countText)
+  if (!(amount > 0) || !Number.isInteger(count) || count < 1 || count > 48) return null
+  const parts = splitPurchase(amount, count)
+  const first = parts[0] ?? 0
+  const last = parts[parts.length - 1] ?? first
+  return {
+    count,
+    first,
+    last,
+    lastDiffers: last !== first,
+    lastKey: shiftMonthKey(startKey, count - 1),
+  }
+}
 
 export function Parcelas() {
   const { state, dispatch, formatBRL } = useFinance()
   const purchases = state.installmentPurchases ?? []
   const [draft, setDraft] = useState(() => emptyDraft(currentMonthKey()))
   const [removeId, setRemoveId] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [filter, setFilter] = useState<ListFilter>('all')
+  const [sort, setSort] = useState<ListSort>('remaining')
   const editing = purchases.find((item) => item.id === draft.id)
   const removeTarget = purchases.find((item) => item.id === removeId)
   const agenda = agendaByMonth(purchases)
   const todayKey = currentMonthKey()
   const amountRef = useRef<HTMLInputElement>(null)
+  const preview = splitPreview(draft.purchaseAmount, draft.count, draft.startKey)
+  const summary = summarizeInstallments(purchases, { kind: 'month', key: todayKey })
+  const currentMonthTotal = agenda.find((month) => month.key === todayKey)?.total ?? 0
+  const cardNames = useMemo(() => {
+    const names = new Set<string>()
+    for (const purchase of purchases) {
+      const name = purchase.cardLabel.trim()
+      if (name) names.add(name)
+    }
+    return [...names].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  }, [purchases])
+
+  const visiblePurchases = useMemo(() => {
+    const ranked = purchases.map((purchase) => ({
+      purchase,
+      progress: installmentProgress(purchase),
+    }))
+    const filtered = ranked.filter(({ progress }) => {
+      const paid = progress.remainingAmount <= 0
+      if (filter === 'open') return !paid
+      if (filter === 'paid') return paid
+      return true
+    })
+    filtered.sort((a, b) => {
+      const aPaid = a.progress.remainingAmount <= 0
+      const bPaid = b.progress.remainingAmount <= 0
+      if (aPaid !== bPaid) return aPaid ? 1 : -1
+      if (sort === 'start') {
+        return (
+          a.purchase.startKey.localeCompare(b.purchase.startKey) ||
+          a.purchase.label.localeCompare(b.purchase.label, 'pt-BR')
+        )
+      }
+      return (
+        b.progress.remainingAmount - a.progress.remainingAmount ||
+        a.purchase.startKey.localeCompare(b.purchase.startKey) ||
+        a.purchase.label.localeCompare(b.purchase.label, 'pt-BR')
+      )
+    })
+    return filtered
+  }, [purchases, filter, sort])
 
   function onPurchaseAmount(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target
@@ -44,16 +137,20 @@ export function Parcelas() {
     const next = formatPurchaseTyping(input.value)
     const pos = purchaseTypingCaret(input.value, caret, next)
     setDraft({ ...draft, purchaseAmount: next })
+    setFormError(null)
     requestAnimationFrame(() => {
       amountRef.current?.setSelectionRange(pos, pos)
     })
   }
 
   function savePurchase() {
+    const problems = draftProblems(draft)
+    if (problems.length > 0) {
+      setFormError(problems.join(' '))
+      return
+    }
     const amount = parseAmount(draft.purchaseAmount)
     const count = Number(draft.count)
-    if (!draft.label.trim() || !Number.isFinite(amount) || amount < 0) return
-    if (!Number.isFinite(count) || count < 1 || count > 48) return
     const purchase: InstallmentPurchase = {
       id: draft.id || newId(),
       label: draft.label,
@@ -65,6 +162,7 @@ export function Parcelas() {
     }
     dispatch({ type: 'SAVE_INSTALLMENT', purchase })
     setDraft(emptyDraft(draft.startKey))
+    setFormError(null)
   }
 
   function editPurchase(purchase: InstallmentPurchase) {
@@ -76,6 +174,11 @@ export function Parcelas() {
       startKey: purchase.startKey,
       cardLabel: purchase.cardLabel,
     })
+    setFormError(null)
+  }
+
+  function scrollToAgenda() {
+    document.getElementById('parcelas-agenda')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
@@ -84,7 +187,10 @@ export function Parcelas() {
         <div>
           <h2>Parcelas</h2>
           <p>
-            A compra fica aqui. O valor cheio do cartão continua o que você digita no bloco.
+            Digite o valor total da compra. O app divide pela quantidade e a última parcela fica
+            com os centavos que sobram. O valor do cartão na planilha continua digitado à mão.
+            Estas parcelas não entram no saldo, nas contas a pagar nem no caixa do mês. O mês
+            atual ainda conta em Falta pagar. O mês do topo não filtra esta tela.
           </p>
         </div>
       </header>
@@ -100,21 +206,28 @@ export function Parcelas() {
           Compra
           <input
             value={draft.label}
-            onChange={(event) => setDraft({ ...draft, label: event.target.value })}
+            placeholder="Ex.: sofá da sala"
+            onChange={(event) => {
+              setDraft({ ...draft, label: event.target.value })
+              setFormError(null)
+            }}
           />
+          <span className="parcelas-field-help">Use um nome que descreva a compra.</span>
         </label>
         <label>
           Valor da compra
           <input
             ref={amountRef}
             inputMode="decimal"
+            placeholder="0,00"
             value={draft.purchaseAmount}
             onChange={onPurchaseAmount}
             onBlur={(event) => {
-              const amount = parseAmount(event.target.value)
+              const raw = event.target.value.trim()
+              const amount = parseAmount(raw)
               setDraft((current) => ({
                 ...current,
-                purchaseAmount: formatMoneyField(amount),
+                purchaseAmount: !raw ? '' : amount > 0 ? formatMoneyField(amount) : '0,00',
               }))
             }}
           />
@@ -123,13 +236,19 @@ export function Parcelas() {
           Quantidade
           <input
             inputMode="numeric"
+            placeholder="3"
             value={draft.count}
-            onChange={(event) => setDraft({ ...draft, count: event.target.value })}
+            onChange={(event) => {
+              setDraft({ ...draft, count: event.target.value })
+              setFormError(null)
+            }}
           />
         </label>
         <div className="parcelas-field">
-          <span>Primeira parcela</span>
+          <label htmlFor="parcelas-primeira">Primeira parcela</label>
           <MonthGridPicker
+            id="parcelas-primeira"
+            ariaLabel="Primeira parcela"
             value={draft.startKey}
             onChange={(startKey) => setDraft({ ...draft, startKey })}
           />
@@ -138,12 +257,41 @@ export function Parcelas() {
           Cartão
           <input
             value={draft.cardLabel}
-            onChange={(event) => setDraft({ ...draft, cardLabel: event.target.value })}
+            placeholder="Nubank"
+            list="parcelas-cartoes"
+            onChange={(event) => {
+              setDraft({ ...draft, cardLabel: event.target.value })
+              setFormError(null)
+            }}
           />
+          <datalist id="parcelas-cartoes">
+            {cardNames.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
         </label>
+        {preview ? (
+          <p className="parcelas-preview" aria-live="polite">
+            {preview.count}x de {formatBRL(preview.first)}
+            {preview.lastDiffers ? ` · última ${formatBRL(preview.last)}` : ''}
+            {` · última parcela em ${monthLabel(preview.lastKey)}`}
+          </p>
+        ) : null}
+        {formError ? (
+          <p className="parcelas-error" role="alert">
+            {formError}
+          </p>
+        ) : null}
         <div className="parcelas-form-actions">
           {editing ? (
-            <button type="button" className="parcelas-btn" onClick={() => setDraft(emptyDraft(draft.startKey))}>
+            <button
+              type="button"
+              className="parcelas-btn"
+              onClick={() => {
+                setDraft(emptyDraft(draft.startKey))
+                setFormError(null)
+              }}
+            >
               Cancelar
             </button>
           ) : null}
@@ -153,21 +301,111 @@ export function Parcelas() {
         </div>
       </form>
 
+      {purchases.length > 0 ? (
+        <div className="card parcelas-summary">
+          <div className="parcelas-summary-head">
+            <p className="card-title">Resumo</p>
+            <button type="button" className="parcelas-btn" onClick={scrollToAgenda}>
+              Ver agenda
+            </button>
+          </div>
+          <div className="parcelas-summary-stats">
+            <div>
+              <span>Falta pagar</span>
+              <strong>{formatBRL(summary.remainingAmount)}</strong>
+            </div>
+            <div>
+              <span>Compras em aberto</span>
+              <strong>
+                {summary.openCount} de {summary.purchaseCount}
+              </strong>
+            </div>
+            <div>
+              <span>Neste mês</span>
+              <strong>{formatBRL(currentMonthTotal)}</strong>
+            </div>
+          </div>
+          {summary.byCard.length > 0 ? (
+            <ul className="parcelas-summary-cards">
+              {summary.byCard.map((card) => (
+                <li key={card.label}>
+                  <span>{card.label}</span>
+                  <strong>
+                    neste mês {formatBRL(card.period)} · falta {formatBRL(card.remaining)}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="card parcelas-list">
-        <p className="card-title">Compras</p>
+        <div className="parcelas-list-head">
+          <p className="card-title">Compras</p>
+          {purchases.length > 0 ? (
+            <div className="parcelas-list-controls">
+              <div className="parcelas-filter" role="group" aria-label="Filtro das compras">
+                {(
+                  [
+                    ['open', 'Em aberto'],
+                    ['paid', 'Quitadas'],
+                    ['all', 'Todas'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={filter === id ? 'active' : undefined}
+                    aria-pressed={filter === id}
+                    onClick={() => setFilter(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <label className="parcelas-sort">
+                Ordenar
+                <select
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value as ListSort)}
+                >
+                  <option value="remaining">Maior falta primeiro</option>
+                  <option value="start">Primeira parcela</option>
+                </select>
+              </label>
+            </div>
+          ) : null}
+        </div>
         {purchases.length === 0 ? (
           <p className="parcelas-note">Nenhuma compra parcelada.</p>
+        ) : visiblePurchases.length === 0 ? (
+          <p className="parcelas-note">
+            {filter === 'paid' ? 'Nenhuma compra quitada.' : 'Nenhuma compra em aberto.'}
+          </p>
         ) : (
           <ul>
-            {purchases.map((purchase) => {
-              const progress = installmentProgress(purchase)
+            {visiblePurchases.map(({ purchase, progress }) => {
+              const slots = purchaseSlots(purchase)
+              const first = slots[0]
+              const last = slots[slots.length - 1]
+              const paid = progress.remainingAmount <= 0
+              const lastDiffers = Boolean(first && last && first.amount !== last.amount)
               return (
-                <li key={purchase.id}>
+                <li key={purchase.id} className={paid ? 'is-paid' : undefined}>
                   <div>
-                    <strong>{purchase.label}</strong>
+                    <strong>
+                      {purchase.label}
+                      {paid ? <span className="parcelas-paid-badge">Quitada</span> : null}
+                    </strong>
                     <p>
-                      {purchase.count}x de {formatBRL(purchase.installmentAmount)}
+                      {purchase.count}x de {formatBRL(first?.amount ?? purchase.installmentAmount)}
+                      {lastDiffers ? ` · última ${formatBRL(last!.amount)}` : ''}
                       {purchase.cardLabel ? ` · ${purchase.cardLabel}` : ''}
+                    </p>
+                    <p>
+                      Primeira: {monthLabel(purchase.startKey)}
+                      {last ? ` · Última: ${monthLabel(last.monthKey)}` : ''}
                     </p>
                     <p>
                       {progress.passed} já passaram · {progress.remaining} faltam · total{' '}
@@ -197,43 +435,43 @@ export function Parcelas() {
         )}
       </div>
 
-      <div className="parcelas-agenda">
+      <div className="parcelas-agenda" id="parcelas-agenda">
         {agenda.length === 0 ? (
           <p className="parcelas-note">A agenda aparece quando houver uma compra.</p>
         ) : (
           agenda.map((month) => {
-            const cardNames = [
+            const monthCards = [
               ...new Set(month.slots.map((slot) => slot.cardLabel.trim()).filter(Boolean)),
             ]
             return (
-            <section
-              key={month.key}
-              className={`card parcelas-month${
-                month.key === todayKey ? ' is-current' : month.key < todayKey ? ' is-past' : ''
-              }`}
-            >
-              <header>
-                <p>
-                  {month.label}
-                  {cardNames.length === 1 ? <em> · {cardNames[0]}</em> : null}
-                </p>
-                <strong>{formatBRL(month.total)}</strong>
-              </header>
-              <ul>
-                {month.slots.map((slot) => (
-                  <li key={`${slot.purchaseId}-${slot.number}`}>
-                    <span>
-                      {slot.label}{' '}
-                      <em>
-                        {slot.number}/{slot.count}
-                        {cardNames.length === 1 || !slot.cardLabel ? '' : ` · ${slot.cardLabel}`}
-                      </em>
-                    </span>
-                    <strong>{formatBRL(slot.amount)}</strong>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              <section
+                key={month.key}
+                className={`card parcelas-month${
+                  month.key === todayKey ? ' is-current' : month.key < todayKey ? ' is-past' : ''
+                }`}
+              >
+                <header>
+                  <p>
+                    {month.label}
+                    {monthCards.length === 1 ? <em> · {monthCards[0]}</em> : null}
+                  </p>
+                  <strong>{formatBRL(month.total)}</strong>
+                </header>
+                <ul>
+                  {month.slots.map((slot) => (
+                    <li key={`${slot.purchaseId}-${slot.number}`}>
+                      <span>
+                        {slot.label}{' '}
+                        <em>
+                          {slot.number}/{slot.count}
+                          {monthCards.length === 1 || !slot.cardLabel ? '' : ` · ${slot.cardLabel}`}
+                        </em>
+                      </span>
+                      <strong>{formatBRL(slot.amount)}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )
           })
         )}

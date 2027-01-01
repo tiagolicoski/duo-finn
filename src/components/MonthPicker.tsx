@@ -70,9 +70,13 @@ function Panel({
 export function MonthGridPicker({
   value,
   onChange,
+  id,
+  ariaLabel,
 }: {
   value: string
   onChange: (key: string) => void
+  id?: string
+  ariaLabel?: string
 }) {
   const anchorRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -103,8 +107,10 @@ export function MonthGridPicker({
     <>
       <button
         ref={anchorRef}
+        id={id}
         type="button"
         className="month-grid-trigger"
+        aria-label={ariaLabel}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => {

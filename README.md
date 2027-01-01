@@ -203,15 +203,21 @@ Esse é o mesmo número do **Saldo previsto** e o saldo com que o caixa termina,
 
 ## Parcelas
 
-Cadastro à parte da planilha. O valor cheio do cartão continua o que está digitado no bloco. Parcelas não entram no saldo, nas contas a pagar nem no caixa do mês.
+Cadastro à parte da planilha. O campo pede o **valor total** da compra. O app divide pela quantidade; a última parcela fica com os centavos que sobram. O valor cheio do cartão continua o que está digitado no bloco. Parcelas não entram no saldo, nas contas a pagar nem no caixa do mês. O mês do topo não filtra esta tela.
 
 Cada compra guarda:
 
-- nome
-- **valor da compra** — o app divide pela quantidade; a última parcela fica com os centavos que sobram
-- quantidade, de 1 a 48
+- nome — precisa descrever a compra e não pode ficar vazio
+- **valor da compra** — o total; zero não é aceito
+- quantidade, de 1 a 48; o campo começa vazio
 - mês da primeira parcela
-- nome do cartão, só como etiqueta
+- nome do cartão, só como etiqueta; o campo sugere os nomes já usados
+
+Com valor e quantidade válidos, o formulário mostra a prévia: `Nx de R$ …`, o mês da última parcela e, se a última for diferente, o valor dela. Se **Adicionar** ou **Salvar** não gravar, a tela diz o motivo: falta o nome, falta o valor, valor zero ou quantidade fora de 1 a 48.
+
+No topo da lista há o resumo: falta pagar geral, compras em aberto, quanto cai neste mês e o recorte por cartão. **Ver agenda** leva à agenda mês a mês, que continua abaixo da lista.
+
+A lista mostra a primeira e a última parcela. Se a última tiver valor diferente, aparecem os dois valores. O progresso **já passaram / faltam** permanece. Compras em aberto vêm primeiro; as quitadas ficam no fim, com o rótulo **Quitada**. O filtro **Em aberto / Quitadas / Todas** esconde um grupo sem apagar nada. A ordem padrão é a maior falta primeiro; também dá para ordenar pela primeira parcela.
 
 A agenda é calculada da primeira parcela até a última. Ela mostra meses que a planilha ainda não tem. O mês atual ainda conta em **Falta pagar**. Quando a última parcela fica para trás, a compra permanece na lista com **Falta pagar R$ 0,00** e os meses anteriores ficam mais claros. Nada é arquivado nem apagado sozinho. **Excluir** tira a compra e as parcelas; a planilha não muda.
 

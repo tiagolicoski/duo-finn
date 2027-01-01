@@ -40,7 +40,8 @@
   color: var(--text-muted);
 }
 
-.parcelas-form input {
+.parcelas-form input,
+.parcelas-form .month-grid-trigger {
   width: 100%;
   min-width: 0;
   font: inherit;
@@ -53,6 +54,32 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
   background: var(--bg-elevated);
+}
+
+.parcelas-field-help {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.parcelas-preview,
+.parcelas-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.parcelas-preview {
+  color: var(--text);
+}
+
+.parcelas-error {
+  color: var(--danger);
 }
 
 .parcelas-form-actions,
@@ -80,6 +107,105 @@
   color: var(--danger);
 }
 
+.parcelas-summary-head,
+.parcelas-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.parcelas-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.parcelas-summary-stats span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.parcelas-summary-stats strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.parcelas-summary-cards {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.parcelas-summary-cards li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.parcelas-summary-cards strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.parcelas-list-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.parcelas-filter {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.parcelas-filter button {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.parcelas-filter button.active {
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.parcelas-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.parcelas-sort select {
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .parcelas-list ul,
 .parcelas-month ul {
   list-style: none;
@@ -90,6 +216,29 @@
 .parcelas-list li > div:first-child {
   flex: 1;
   min-width: min(100%, 220px);
+}
+
+.parcelas-list li > div:first-child strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.parcelas-paid-badge {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.parcelas-list li.is-paid {
+  opacity: 0.82;
 }
 
 .parcelas-remaining {
@@ -193,4 +342,62 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 8px;
   min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .parcelas-form {
+    grid-template-columns: 1fr;
+  }
+
+  .parcelas-form-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .parcelas-form-actions .parcelas-btn {
+    flex: 1;
+  }
+
+  .parcelas-summary-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .parcelas-list-head,
+  .parcelas-list-controls,
+  .parcelas-sort {
+    width: 100%;
+  }
+
+  .parcelas-filter {
+    width: 100%;
+  }
+
+  .parcelas-filter button {
+    flex: 1;
+  }
+
+  .parcelas-sort select {
+    flex: 1;
+  }
+
+  .parcelas-list li {
+    align-items: flex-start;
+  }
+
+  .parcelas-remaining {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .parcelas-row-actions {
+    width: 100%;
+  }
+
+  .parcelas-row-actions .parcelas-btn {
+    flex: 1;
+  }
+
+  .parcelas-agenda {
+    grid-template-columns: 1fr;
+  }
 }

@@ -462,7 +462,7 @@ function normalizeInstallment(
       ? purchase.purchaseAmount
       : purchase.installmentAmount * count
   if (!label || !/^\d{4}-\d{2}$/.test(purchase.startKey)) return null
-  if (!Number.isFinite(total) || total < 0) return null
+  if (!Number.isFinite(total) || total <= 0) return null
   if (!Number.isFinite(count) || count < 1 || count > 48) return null
   const parts = splitPurchase(total, count)
   return {
