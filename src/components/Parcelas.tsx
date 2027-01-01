@@ -46,6 +46,11 @@ const emptyDraft = (startKey: string) => ({
 type ListFilter = 'open' | 'paid' | 'all'
 type ListSort = 'remaining' | 'start'
 
+const SORT_OPTIONS: { id: ListSort; label: string }[] = [
+  { id: 'remaining', label: 'Maior falta primeiro' },
+  { id: 'start', label: 'Primeira parcela' },
+]
+
 function CardPicker({
   value,
   cards,
@@ -167,6 +172,95 @@ function CardPicker({
               >
                 Outro cartão
               </button>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
+  )
+}
+
+function SortPicker({
+  value,
+  onChange,
+}: {
+  value: ListSort
+  onChange: (value: ListSort) => void
+}) {
+  const anchorRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [box, setBox] = useState<{ top: number; left: number; width: number } | null>(null)
+  const shown = SORT_OPTIONS.find((option) => option.id === value)?.label ?? 'Ordenar'
+
+  useEffect(() => {
+    if (!open) return
+    function place() {
+      const anchor = anchorRef.current?.getBoundingClientRect()
+      if (!anchor) return
+      const width = Math.max(anchor.width, 196)
+      const left = Math.min(anchor.left, window.innerWidth - width - 8)
+      setBox({ top: anchor.bottom + 8, left: Math.max(8, left), width })
+    }
+    place()
+    function onPointer(event: MouseEvent) {
+      const target = event.target as Node
+      if (anchorRef.current?.contains(target) || panelRef.current?.contains(target)) return
+      setOpen(false)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        className="parcelas-select"
+        aria-label="Ordenar compras"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>{shown}</span>
+        <ChevronDown size={14} strokeWidth={1.75} />
+      </button>
+      {open && box
+        ? createPortal(
+            <div
+              ref={panelRef}
+              className="parcelas-card-panel parcelas-sort-panel"
+              style={{ top: box.top, left: box.left, width: box.width }}
+              role="listbox"
+              aria-label="Ordenar compras"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="option"
+                  aria-selected={option.id === value}
+                  className={option.id === value ? 'is-selected' : undefined}
+                  onClick={() => {
+                    onChange(option.id)
+                    setOpen(false)
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>,
             document.body,
           )
@@ -549,15 +643,7 @@ export function Parcelas() {
                   </button>
                 ))}
               </div>
-              <select
-                className="parcelas-select"
-                aria-label="Ordenar compras"
-                value={sort}
-                onChange={(event) => setSort(event.target.value as ListSort)}
-              >
-                <option value="remaining">Maior falta primeiro</option>
-                <option value="start">Primeira parcela</option>
-              </select>
+              <SortPicker value={sort} onChange={setSort} />
             </div>
           ) : null}
         </div>

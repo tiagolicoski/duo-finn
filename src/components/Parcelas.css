@@ -262,6 +262,10 @@
 }
 
 .parcelas-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   height: 34px;
   min-width: 168px;
   padding: 0 12px;
@@ -272,6 +276,17 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
+}
+
+.parcelas-select span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parcelas-sort-panel {
+  gap: 6px;
 }
 
 .parcelas-list ul,

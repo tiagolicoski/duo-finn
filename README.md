@@ -217,7 +217,7 @@ Com valor e quantidade válidos, o formulário mostra a prévia: `Nx de R$ …`,
 
 No topo da lista há o resumo: falta pagar geral, compras em aberto, quanto cai neste mês e o recorte por cartão. **Ver agenda** leva à agenda mês a mês, que continua abaixo da lista.
 
-A lista mostra a primeira e a última parcela. Se a última tiver valor diferente, aparecem os dois valores. O progresso **já passaram / faltam** permanece. Compras em aberto vêm primeiro; as quitadas ficam no fim, com o rótulo **Quitada**. O filtro começa em **Em aberto**. **Quitadas** e **Todas** escondem ou mostram o outro grupo sem apagar nada. A ordem padrão é a maior falta primeiro; também dá para ordenar pela primeira parcela.
+A lista mostra a primeira e a última parcela. Se a última tiver valor diferente, aparecem os dois valores. O progresso **já passaram / faltam** permanece. Compras em aberto vêm primeiro; as quitadas ficam no fim, com o rótulo **Quitada**. O filtro começa em **Em aberto**. **Quitadas** e **Todas** escondem ou mostram o outro grupo sem apagar nada. A ordem padrão é **Maior falta primeiro**: a compra em aberto com mais valor ainda a pagar aparece antes. **Primeira parcela** ordena pelo mês em que a compra começa, da mais antiga para a mais recente; se o mês for o mesmo, vale o nome. Nas duas ordens, as compras em aberto ficam antes das quitadas.
 
 A agenda é calculada da primeira parcela até a última. Ela mostra meses que a planilha ainda não tem. O mês atual ainda conta em **Falta pagar**. Quando a última parcela fica para trás, a compra permanece na lista com **Falta pagar R$ 0,00** e os meses anteriores ficam mais claros. Nada é arquivado nem apagado sozinho. **Excluir** tira a compra e as parcelas; a planilha não muda.
 
